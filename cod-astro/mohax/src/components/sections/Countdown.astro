@@ -1,0 +1,57 @@
+---
+/**
+ * When the offer ends: every midnight, or a day (and time) the merchant
+ * sets, Algiers time. The server writes the time left; the browser keeps it
+ * running and removes it at the end. An ended countdown is not there at all
+ * — a shopper never sees zeros. The clock reads left to right in Arabic too.
+ */
+import { countdownEnd, countdownTarget, timeLeft } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  title?: string;
+  mode?: string;
+  endsOn?: string;
+  endsAt?: string;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { title, mode, endsOn, endsAt, scheme, style, blocks } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const ends = countdownTarget(mode, endsOn, endsAt);
+const end = countdownEnd(ends);
+const left = end === null ? null : timeLeft(end);
+const pad = (value: number) => String(value).padStart(2, "0");
+const parts = left
+  ? [
+      ...(left.days > 0 ? [{ part: "days", value: left.days, unit: t("countdown.days") }] : []),
+      { part: "hours", value: left.hours, unit: t("countdown.hours") },
+      { part: "minutes", value: left.minutes, unit: t("countdown.minutes") },
+      { part: "seconds", value: left.seconds, unit: t("countdown.seconds") },
+    ]
+  : [];
+---
+{left && ends ? (
+  <Section scheme={scheme} style={style} class="countdown">
+    <div class="countdown__inner" data-countdown={ends} role="timer" aria-label={title || undefined}>
+      {title && <p class="countdown__title">{title}</p>}
+      <div class="countdown__clock" dir="ltr">
+        {parts.map(({ part, value, unit }) => (
+          <span class="countdown__part"><b data-part={part}>{pad(value)}</b><small>{unit}</small></span>
+        ))}
+      </div>
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.countdown" icon="clock" />
+) : null}
+
+<script>
+  import "@/scripts/countdown";
+</script>

@@ -1,0 +1,24 @@
+---
+/**
+ * A product's description as the merchant wrote it. `html` is the markup the
+ * server sanitised when it was saved (headings, lists, tables, photos,
+ * highlights): it renders as is and is never parsed again here. Plain text
+ * keeps its paragraphs and line breaks, and anything in it that looks like a
+ * tag stays text.
+ */
+import type { Product } from "@wocart/storefront";
+
+interface Props {
+  product: Pick<Product, "description" | "descriptionFormat">;
+}
+
+const { description, descriptionFormat } = Astro.props.product;
+const paragraphs = descriptionFormat === "html" ? [] : (description ?? "").split(/\n{2,}/).map((text) => text.trim()).filter(Boolean);
+---
+{description && (descriptionFormat === "html" ? (
+  <div class="prose" set:html={description} />
+) : (
+  <div class="prose prose--plain">
+    {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+))}

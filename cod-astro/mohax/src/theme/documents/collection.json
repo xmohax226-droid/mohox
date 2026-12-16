@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "surface": "collection",
+  "sections": [
+    {
+      "id": "collection-main",
+      "type": "listing-main",
+      "props": {}
+    }
+  ]
+}

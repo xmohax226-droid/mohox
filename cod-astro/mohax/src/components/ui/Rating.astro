@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  rating: number;
+  count?: number;
+  size?: number;
+}
+
+const { rating, count = 0, size = 16 } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const rounded = Math.round(rating);
+const spoken = count > 0 ? `${t("a11y.rating", { rating: rating.toFixed(1) })} · ${t("reviews.count", { count })}` : t("a11y.rating", { rating: rating.toFixed(1) });
+---
+<span class="rating-line" role="img" aria-label={spoken}>
+  <span class="stars" aria-hidden="true">
+    {[1, 2, 3, 4, 5].map((n) => <Icon name="star" size={size} filled={n <= rounded} class={n <= rounded ? undefined : "star-empty"} />)}
+  </span>
+  <strong aria-hidden="true">{rating.toFixed(1)}</strong>
+  {count > 0 && <span aria-hidden="true">({count})</span>}
+</span>

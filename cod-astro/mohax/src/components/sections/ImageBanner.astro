@@ -1,0 +1,46 @@
+---
+/**
+ * A wide picture with a message over it. Without a photo the banner wears its
+ * colour scheme. Full width by default; given a narrower width in its style,
+ * it sits inside the page as a rounded card.
+ */
+import { localizeHref } from "@wocart/storefront";
+import { schemeClass, type ResolvedImage, type StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import Icon from "@/components/ui/Icon.astro";
+import Photo from "@/components/ui/Photo.astro";
+import { pickedImage, themePhoto } from "@/lib/images";
+
+interface Props {
+  image?: ResolvedImage;
+  title?: string;
+  accent?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  height?: "medium" | "tall";
+  align?: "center" | "start";
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { image, title = "", accent = "", subtitle = "", ctaLabel = "", ctaHref = "", height = "medium", align = "center", scheme, style } = Astro.props;
+const { locale, routing, config } = Astro.locals.store;
+const photo = pickedImage(image, config.media) ?? themePhoto("image-banner");
+const boxed = (style?.size?.width?.base ?? "full") !== "full";
+---
+<Section style={style} inner={boxed ? "frame" : "bleed"}>
+  <div class:list={["image-banner", `image-banner--${height}`, `image-banner--${align}`, boxed && "image-banner--boxed", photo ? "image-banner--photo" : schemeClass(scheme)]}>
+    {photo && <Photo src={photo.src} alt={photo.alt} width={1920} sizes="100vw" position={photo.position} />}
+    <div class="image-banner__inner">
+      {(title || accent) && <h2>{title}{accent ? <> <span class="accent">{accent}</span></> : null}</h2>}
+      {subtitle && <p>{subtitle}</p>}
+      {ctaLabel && ctaHref && (
+        <a class="btn btn--white" href={localizeHref(ctaHref, locale, routing)}>
+          {ctaLabel}
+          <Icon name="chevron-right" size={17} class="icon-directional" />
+        </a>
+      )}
+    </div>
+  </div>
+</Section>

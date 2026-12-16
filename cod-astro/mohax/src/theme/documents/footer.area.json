@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "surface": "area:footer",
+  "sections": [
+    {
+      "id": "footer",
+      "type": "footer",
+      "props": {}
+    }
+  ]
+}

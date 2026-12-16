@@ -1,0 +1,43 @@
+---
+/**
+ * The editor's preview: a surface as the draft would leave it, framed by the
+ * editor the verified token names. The middleware read the token and built
+ * the draft's store; nothing here is stored, cached or indexed. Which surface,
+ * which resource and which document it shows is the SDK's choice
+ * (`previewTarget`); a surface this theme does not compose is 404. A landing
+ * page is read as a draft too, without counting a visit, and an area edited
+ * on it shows over that page's own document.
+ */
+import { isAreaShown, landingSurface, resolveSurfaceDocument } from "@wocart/theme";
+import { createReadCache, previewTarget } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import PreviewBridge from "@/components/surface/PreviewBridge.astro";
+import { previewResponseHeaders } from "@/lib/store";
+import { landingRead } from "@/theme/sections/shared";
+import { theme } from "@/theme/theme";
+
+export const prerender = false;
+
+const notFound = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+const preview = Astro.locals.preview;
+if (preview === undefined) return notFound();
+const store = Astro.locals.store;
+const target = await previewTarget(theme, preview.draft, store.client);
+if (target === null) return notFound();
+
+for (const [name, value] of Object.entries(previewResponseHeaders(preview.claims))) Astro.response.headers.set(name, value);
+const pageType = target.pageType ?? target.surface;
+const reads = createReadCache();
+const slug = pageType === "landing" ? target.params.slug : undefined;
+const landing = slug ? await store.client.pages.landing(slug, { preview: true }) : null;
+if (landing) await reads.get(landingRead(landing.slug), async () => landing);
+const onArea = target.area !== null && landing !== null;
+const surface = onArea ? landingSurface(landing.id) : target.surface;
+const page = resolveSurfaceDocument(theme, surface, onArea ? landing.document : target.document, { content: store.content, locales: [store.locale] }).page;
+const shown = (key: string) => target.area === `area:${key}` || isAreaShown(theme, page, key);
+---
+<StoreLayout pageType={pageType} noindex header={shown("header")} footer={shown("footer")}>
+  <Sections surface={surface} document={page} params={{ ...target.params, surface: pageType }} reads={reads} preview={target.area === null} />
+  <PreviewBridge slot="end" editor={preview.claims.editor} token={preview.token} />
+</StoreLayout>

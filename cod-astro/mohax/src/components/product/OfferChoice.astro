@@ -1,0 +1,66 @@
+---
+/**
+ * The product's offers as tiles to choose from: one piece, each quantity
+ * tier, each "buy X get Y free" and "buy X, free delivery" the merchant set.
+ * Choosing a tile chooses the quantity and names the offer for the order; the
+ * product script keeps the prices on the chosen variant and the server's
+ * quote confirms the total.
+ */
+import type { OfferTile } from "@/lib/offer-tiles";
+import { money } from "@/lib/money";
+import { createTranslator } from "@/lib/i18n";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  tiles: OfferTile[];
+  /** The variant chosen when the page opens: a tile tied to another one starts hidden. */
+  variantId: string | null;
+}
+
+const { tiles, variantId } = Astro.props;
+const { config, content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const symbol = config.currencySymbol || config.currency;
+const format = (amount: number) => money(amount, symbol, locale);
+const applies = (tile: OfferTile) => tile.variantId === null || tile.variantId === variantId;
+const first = tiles.find(applies)?.key;
+---
+<fieldset class="offer-choice" data-offer-choice>
+  <legend class="variant-label">{t("offer.title")}</legend>
+  {tiles.map((tile) => (
+    <label
+      class:list={["offer-tile", tile.best && "offer-tile--best"]}
+      data-tile
+      data-quantity={tile.quantity}
+      data-offer={tile.offerId}
+      data-variant={tile.variantId ?? ""}
+      data-fixed={tile.fixedPrice ? "true" : "false"}
+      data-price={tile.price}
+      hidden={!applies(tile)}
+    >
+      <input class="sr-only" type="radio" name="offer-tile" value={tile.key} checked={tile.key === first} />
+      {tile.best && <span class="offer-tile__ribbon">{t("offer.best")}</span>}
+      <span class="offer-tile__radio" aria-hidden="true"></span>
+      <span class="offer-tile__qty" aria-hidden="true">×{tile.quantity}</span>
+      <span class="offer-tile__text">
+        <span class="offer-tile__name">{tile.kind === "single" ? t("offer.single") : tile.kind === "tier" ? t("offer.quantity", { count: tile.quantity }) : tile.name || t("offer.quantity", { count: tile.quantity })}</span>
+        <span class="offer-tile__detail">
+          {tile.perUnit !== null && <span>{t("offer.each", { price: format(tile.perUnit) })}</span>}
+          {(tile.kind === "free" || tile.kind === "free_shipping") && <span>{t("offer.quantity", { count: tile.quantity })}</span>}
+          {tile.reward && (
+            <span class="offer-tile__gift">
+              <Icon name="gift" size={14} />
+              {t("offer.gift", { count: tile.reward.quantity, product: tile.reward.variantLabel ? `${tile.reward.productName} — ${tile.reward.variantLabel}` : tile.reward.productName })}
+            </span>
+          )}
+          {tile.freeShipping && <span class="offer-tile__gift"><Icon name="truck" size={14} />{t("offer.freeShipping")}</span>}
+        </span>
+        <span class="offer-tile__save" data-tile-save hidden={tile.saving <= 0}>{tile.saving > 0 ? t("offer.saving", { amount: format(tile.saving) }) : ""}</span>
+      </span>
+      <span class="offer-tile__price">
+        <strong data-tile-price>{format(tile.price)}</strong>
+        <s data-tile-compare hidden={tile.compare === null}>{tile.compare !== null ? format(tile.compare) : ""}</s>
+      </span>
+    </label>
+  ))}
+</fieldset>

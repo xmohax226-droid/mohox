@@ -1,0 +1,25 @@
+---
+/**
+ * The basket's checkout, in the store's composition of the page. A placed
+ * order goes on to its confirmation from here, before anything renders.
+ */
+import { actions } from "astro:actions";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+import { readPlaceOrderOutcome } from "@/lib/order-outcome";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+// A store that sells one product at a time has no basket to check out.
+if (store.config.cartEnabled !== true) return Astro.redirect(localizeHref(storefrontPath("home"), store.locale, store.routing));
+
+const outcome = readPlaceOrderOutcome(Astro.getActionResult(actions.placeOrder), store, t);
+if (outcome.redirect) return Astro.redirect(outcome.redirect);
+Astro.locals.placeOrderOutcome = outcome;
+const saved = await store.client.pageData.get("checkout");
+---
+<StoreLayout title={t("checkout.title")} description={t("checkout.codNotice")} pageType="checkout" noindex>
+  <Sections surface="checkout" document={saved} params={{ surface: "checkout" }} />
+</StoreLayout>

@@ -1,0 +1,35 @@
+---
+/**
+ * The order a listing shows its products in: the listing's own, or one the
+ * SDK offers. Choosing one reloads the listing from its first page; without
+ * scripts, a button sends the choice.
+ */
+import { PRODUCT_SORTS, type ProductSort } from "@wocart/storefront";
+import { SORT_LABELS } from "@/lib/listing-query";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  /** The listing's localized path, which the choice reloads. */
+  action: string;
+  sort: ProductSort | undefined;
+  /** Fields the listing keeps across orders, such as a search's words. */
+  keep?: Record<string, string>;
+}
+
+const { action, sort, keep = {} } = Astro.props;
+const { content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+---
+<form class="listing-sort" method="get" action={action} data-listing-sort>
+  {Object.entries(keep).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+  <label for="listing-sort">{t("listing.sort")}</label>
+  <span class="select-field"><select class="select" id="listing-sort" name="sort">
+    <option value="" selected={!sort}>{t("listing.sort.default")}</option>
+    {PRODUCT_SORTS.map((option) => <option value={option} selected={option === sort}>{t(SORT_LABELS[option])}</option>)}
+  </select></span>
+  <noscript><button class="btn btn--ghost btn--sm" type="submit">{t("listing.sort.apply")}</button></noscript>
+</form>
+
+<script>
+  import "@/scripts/listing";
+</script>

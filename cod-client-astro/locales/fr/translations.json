@@ -1,0 +1,62 @@
+{
+  "title": "Traductions",
+  "subtitle": "Ce texte dans les autres langues de votre boutique. Les champs non traduits s'affichent dans votre langue par défaut.",
+  "languages_label": "Langues",
+  "no_languages": "Votre boutique a une seule langue. Ajoutez-en une dans Paramètres → Langues pour traduire ce contenu.",
+  "draft": "Non publiée",
+  "outdated": "Obsolète",
+  "source_empty": "(vide dans votre langue par défaut : rien à traduire)",
+  "falls_back": "Non traduit : les clients voient le texte en {language}",
+  "nothing_to_translate": "Vide en {language}, rien à traduire : {fields}.",
+  "save": "Enregistrer la traduction",
+  "saving": "Enregistrement…",
+  "saved": "Traduction enregistrée",
+  "unsaved": "Non enregistré",
+  "save_languages_one": "Enregistrer {count} langue",
+  "save_languages_many": "Enregistrer {count} langues",
+  "save_languages_other": "Enregistrer {count} langues",
+  "save_error_language": "Impossible d'enregistrer la traduction {language}",
+  "error_load": "Impossible de charger les traductions",
+  "options_title": "Options de variantes",
+  "options_hint": "Les clients les choisissent sur la page produit. Chaque valeur doit se distinguer des autres.",
+  "option_name": "Nom de l'option",
+  "fields": {
+    "product": {
+      "name": "Nom",
+      "description": "Description",
+      "metaTitle": "Titre SEO",
+      "metaDescription": "Description SEO"
+    },
+    "category": {
+      "name": "Nom",
+      "description": "Description",
+      "metaTitle": "Titre SEO",
+      "metaDescription": "Description SEO"
+    },
+    "offer": {
+      "name": "Nom de l'offre"
+    },
+    "store": {
+      "metaTitle": "Titre SEO",
+      "metaDescription": "Description SEO",
+      "currencySymbol": "Symbole monétaire"
+    },
+    "menuItem": {
+      "label": "Libellé"
+    },
+    "collection": {
+      "title": "Nom",
+      "description": "Description"
+    },
+    "whatsappWidget": {
+      "caption": "Ligne de statut",
+      "welcomeMessage": "Message d'accueil",
+      "launcherLabel": "Texte du bouton flottant",
+      "ctaLabel": "Texte du bouton de chat",
+      "prefillGeneral": "Message par défaut",
+      "prefillProduct": "Message de la page produit",
+      "thankYouButtonLabel": "Texte du bouton de remerciement",
+      "prefillThankYou": "Message de la page de remerciement"
+    }
+  }
+}

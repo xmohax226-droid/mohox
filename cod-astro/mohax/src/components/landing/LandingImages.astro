@@ -1,0 +1,51 @@
+---
+/**
+ * The landing page's own images, stacked in their saved order with the
+ * page's gap between them: all of them, or a range (from image N, so many),
+ * so a merchant can put a section between two parts of the stack. They run
+ * edge to edge on a phone; the style's width caps them on a wide screen.
+ */
+import type { LandingPage } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { imageSrcset, imageUrl } from "@/lib/images";
+
+interface Props {
+  landing?: LandingPage | null;
+  first?: number;
+  count?: number;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { landing, first = 1, count = 0, scheme, style, blocks } = Astro.props;
+const { media } = Astro.locals.store.config;
+const start = Math.max(1, Math.floor(first)) - 1;
+const images = landing ? [...landing.images].sort((a, b) => a.position - b.position).slice(start, count > 0 ? start + count : undefined) : [];
+const opensPage = start === 0;
+---
+{landing && images.length > 0 ? (
+  <Section scheme={scheme} style={style} inner="landing__frame">
+    <div class="landing__stack" style={`--landing-gap:${landing.imageGap}px`} data-landing-stack>
+      {images.map((image, index) => (
+        <img
+          class="landing__image"
+          src={imageUrl(image.url, media, 1080)}
+          srcset={imageSrcset(image.url, media, [480, 720, 1080, 1440])}
+          sizes="(min-width: 760px) 720px, 100vw"
+          alt={image.altText || landing.name}
+          width={image.width ?? undefined}
+          height={image.height ?? undefined}
+          loading={opensPage && index < 2 ? "eager" : "lazy"}
+          fetchpriority={opensPage && index === 0 ? "high" : undefined}
+          decoding="async"
+        />
+      ))}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.landingImages" icon="image" />
+) : null}

@@ -1,0 +1,161 @@
+---
+/**
+ * Where a shopper's order is. A plain form posts the order number and the
+ * phone to an action; the page renders from the same POST, so it needs no
+ * script and the answer is never cached. The title and the introduction are
+ * the merchant's.
+ */
+import { actions } from "astro:actions";
+import { localizeHref, SHOPPER_ORDER_JOURNEY, SHOPPER_ORDER_STAGES, storefrontPath } from "@wocart/storefront";
+import type { OrderLookup } from "@wocart/storefront/astro";
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { ORDER_EXAMPLE } from "@/lib/order-outcome";
+import { createTranslator, formatDate } from "@/lib/i18n";
+import { money } from "@/lib/money";
+import { storeWhatsApp } from "@/lib/whatsapp";
+import type { ContentKey } from "@/theme/content";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  showBreadcrumbs?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { title, subtitle, showBreadcrumbs = true, scheme, style } = Astro.props;
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const href = (path: string) => localizeHref(path, store.locale, store.routing);
+const pagePath = href(storefrontPath("trackOrder"));
+
+const result = Astro.getActionResult(actions.orderStatus);
+const lookup: OrderLookup | { status: "missing" } | null = result?.data?.lookup ?? (result?.error ? { status: "missing" } : null);
+const asked = result?.data?.asked ?? { orderNumber: (Astro.url.searchParams.get("order") ?? "").trim().slice(0, 64), phone: "" };
+const order = lookup?.status === "found" ? lookup.order : null;
+
+function refusalWords(answer: typeof lookup): string | null {
+  switch (answer?.status) {
+    case "missing":
+      return t("track.missing");
+    case "invalid-number":
+      return t("track.invalidNumber", { example: ORDER_EXAMPLE });
+    case "invalid-phone":
+      return t("track.invalidPhone");
+    case "not-found":
+      return t("track.notFound");
+    case "rate-limited":
+      return answer.retryAfterSeconds ? t("track.rateLimited", { count: Math.ceil(answer.retryAfterSeconds / 60) }) : t("track.rateLimitedLater");
+    case "failed":
+      return t("track.failed");
+    default:
+      return null;
+  }
+}
+const refusal = refusalWords(lookup);
+
+const STAGE_WORDS: Record<(typeof SHOPPER_ORDER_STAGES)[number], { title: ContentKey; hint: ContentKey }> = {
+  placed: { title: "track.stage.placed", hint: "track.stage.placed.hint" },
+  confirmed: { title: "track.stage.confirmed", hint: "track.stage.confirmed.hint" },
+  preparing: { title: "track.stage.preparing", hint: "track.stage.preparing.hint" },
+  shipped: { title: "track.stage.shipped", hint: "track.stage.shipped.hint" },
+  out_for_delivery: { title: "track.stage.outForDelivery", hint: "track.stage.outForDelivery.hint" },
+  delivered: { title: "track.stage.delivered", hint: "track.stage.delivered.hint" },
+  returned: { title: "track.stage.returned", hint: "track.stage.returned.hint" },
+  cancelled: { title: "track.stage.cancelled", hint: "track.stage.cancelled.hint" },
+};
+const known = (stage: string): stage is (typeof SHOPPER_ORDER_STAGES)[number] => (SHOPPER_ORDER_STAGES as readonly string[]).includes(stage);
+// A stage a newer server adds has the general words, and no place on the journey.
+const words = order ? (known(order.stage) ? STAGE_WORDS[order.stage] : { title: "track.stage.other", hint: "track.stage.other.hint" } satisfies { title: ContentKey; hint: ContentKey }) : null;
+const reached = order ? (SHOPPER_ORDER_JOURNEY as readonly string[]).indexOf(order.stage) : -1;
+const ended = order?.stage === "returned" || order?.stage === "cancelled";
+
+const symbol = store.config.currencySymbol || store.config.currency;
+// A question about the order goes to the store's WhatsApp, else to its contact page.
+const whatsapp = order ? storeWhatsApp(store, Astro, { kind: "order", order: order.orderNumber }) : null;
+const contactHref = order ? (whatsapp ? whatsapp.href : href(storefrontPath("contact"))) : null;
+---
+<Section scheme={scheme} style={style} class="track">
+  {showBreadcrumbs && <Breadcrumbs items={[{ label: t("nav.home"), href: href(storefrontPath("home")) }, { label: t("track.title") }]} />}
+  <header class="listing-head">
+    {title && <h1>{title}</h1>}
+    {!order && subtitle && <p>{subtitle}</p>}
+  </header>
+
+  {order && words ? (
+    <article class="track__card" aria-labelledby="track-stage">
+      <div class="track__head">
+        <div class="thanks__number">
+          <small>{t("track.number")}</small>
+          <strong dir="ltr">{order.orderNumber}</strong>
+        </div>
+        <p class="track__placed">{t("track.placedOn", { date: formatDate(order.placedAt, store.locale) })}</p>
+      </div>
+
+      <div class:list={["track__stage", ended && "track__stage--ended", order.stage === "delivered" && "track__stage--done"]}>
+        <span class="track__stage-icon"><Icon name={ended ? "alert" : order.stage === "delivered" ? "check-circle" : "truck"} size={26} /></span>
+        <div>
+          <h2 id="track-stage">{t(words.title)}</h2>
+          <p>{t(words.hint)}</p>
+        </div>
+      </div>
+
+      {reached >= 0 && (
+        <ol class="track__journey" aria-label={t("track.progress")}>
+          {SHOPPER_ORDER_JOURNEY.map((stage, index) => (
+            <li class:list={["track__step", index < reached && "is-done", index === reached && "is-current"]} aria-current={index === reached ? "step" : undefined}>
+              <span class="track__dot" aria-hidden="true">{index < reached ? <Icon name="check" size={14} strokeWidth={2.6} /> : null}</span>
+              <span class="track__step-label">{t(STAGE_WORDS[stage].title)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <dl class="thanks__details track__facts">
+        <div><dt><small>{t("track.delivery")}</small></dt><dd><strong>{t(order.deliveryType === "stop_desk" ? "track.delivery.stopDesk" : "track.delivery.home")}</strong></dd></div>
+        <div><dt><small>{t("track.total")}</small></dt><dd><strong>{money(order.total, symbol, store.locale)}</strong></dd></div>
+        {order.tracking && (
+          <div class="track__fact--wide"><dt><small>{t("track.tracking")}</small></dt><dd><strong dir="ltr">{order.tracking.carrier ? `${order.tracking.carrier} · ${order.tracking.number}` : order.tracking.number}</strong></dd></div>
+        )}
+      </dl>
+
+      <section class="track__lines" aria-labelledby="track-items">
+        <h3 id="track-items">{t("track.items")}</h3>
+        <ul>
+          {order.lines.map((line) => (
+            <li>
+              <span class="track__line-name">{line.name}{line.variantLabel && <small> · {line.variantLabel}</small>}</span>
+              <span class="track__qty" dir="ltr">×{line.quantity}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="thanks__actions">
+        {contactHref && (
+          <a class="btn" href={contactHref} target={whatsapp ? "_blank" : undefined} rel={whatsapp ? "noopener noreferrer" : undefined}>
+            <Icon name={whatsapp ? "whatsapp" : "mail"} size={18} /> {t("track.contact")}
+          </a>
+        )}
+        <a class="btn btn--ghost" href={pagePath}>{t("track.another")}</a>
+      </div>
+    </article>
+  ) : (
+    <form class="track__form" method="POST" action={`${pagePath}${actions.orderStatus}`}>
+      <div class="field">
+        <label class="field-label" for="track-number">{t("track.number")}</label>
+        <input class="input" id="track-number" name="orderNumber" value={asked.orderNumber} autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder={ORDER_EXAMPLE} maxlength="64" required aria-describedby="track-number-hint" />
+        <small class="field-hint" id="track-number-hint">{t("track.numberHint", { example: ORDER_EXAMPLE })}</small>
+      </div>
+      <div class="field">
+        <label class="field-label" for="track-phone">{t("track.phone")}</label>
+        <input class="input" id="track-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value={asked.phone} maxlength="32" required />
+      </div>
+      {refusal && <p class="track__refusal" role="alert"><Icon name="info" size={18} />{refusal}</p>}
+      <button class="btn btn--block" type="submit"><Icon name="search" size={18} />{t("track.submit")}</button>
+    </form>
+  )}
+</Section>

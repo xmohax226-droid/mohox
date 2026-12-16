@@ -1,0 +1,89 @@
+---
+/**
+ * The store's header: its logo, the merchant's menu, its languages, search
+ * and the basket.
+ * It also renders the phone menu and the search dialog it opens.
+ */
+import type { StoreMenu } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import { schemeClass } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import Logo from "@/components/ui/Logo.astro";
+import LanguageMenu from "./LanguageMenu.astro";
+import MobileMenu from "./MobileMenu.astro";
+import SearchDialog from "./SearchDialog.astro";
+import { createTranslator } from "@/lib/i18n";
+import { fallbackMenu, isActivePath, menuHref } from "@/lib/nav";
+
+interface Props {
+  /** The merchant's menu, read by the section's load; null without one. */
+  storeMenu?: StoreMenu | null;
+  showSearch?: boolean;
+  showLanguage?: boolean;
+  /** The logo's height on a wide screen, in pixels; a phone shows it a little smaller. */
+  logoHeight?: number;
+  sticky?: boolean;
+  scheme?: string;
+}
+
+const { storeMenu, showSearch = true, showLanguage = true, logoHeight = 42, sticky = true, scheme } = Astro.props;
+const { config, routing, locale, content, pathname } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const menu = storeMenu && storeMenu.items.length > 0 ? storeMenu : fallbackMenu(t, locale, routing);
+const cartEnabled = config.cartEnabled === true;
+const homeHref = localizeHref(storefrontPath("home"), locale, routing);
+---
+<header class:list={["site-header", schemeClass(scheme)]} data-header data-sticky={sticky ? "true" : "false"} style={`--logo-h:${logoHeight}px`}>
+  <div class="site-header__inner">
+    <button class="icon-btn header-menu-toggle" type="button" data-menu-open aria-label={t("header.openMenu")} aria-expanded="false" aria-controls="mobile-menu">
+      <Icon name="menu" size={24} />
+    </button>
+
+    <a class="brand" href={homeHref}>
+      <Logo imageClass="brand__img" textClass="brand__text" height={logoHeight} />
+    </a>
+
+    <nav class="site-nav" aria-label={t("nav.menu")} data-site-nav>
+      {menu.items.slice(0, 7).map((item) => {
+        const href = menuHref(item, locale, routing);
+        return item.children.length > 0 ? (
+          <details class="nav-item" data-nav-item>
+            <summary class="nav-summary"><span>{item.label}</span><Icon name="chevron-down" size={14} /></summary>
+            <div class="mega">
+              <div class="mega__grid">
+                {item.children.map((group) => (
+                  <div>
+                    <a class="mega__title" href={menuHref(group, locale, routing)}>{group.label}</a>
+                    {group.children.length > 0 && (
+                      <ul class="mega__list">
+                        {group.children.slice(0, 7).map((child) => <li><a href={menuHref(child, locale, routing)}>{child.label}</a></li>)}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <a class="mega__all" href={href}>{t("common.viewAll")}<Icon name="arrow-right" size={16} class="icon-directional" /></a>
+            </div>
+          </details>
+        ) : (
+          <a class="nav-link" href={href} aria-current={isActivePath(href, localizeHref(pathname, locale, routing)) ? "page" : undefined}>{item.label}</a>
+        );
+      })}
+    </nav>
+
+    <div class="site-header__actions">
+      {showLanguage && <LanguageMenu place="header" />}
+      {showSearch && (
+        <button class="icon-btn" type="button" data-search-open aria-label={t("nav.search")}><Icon name="search" size={21} /></button>
+      )}
+      {cartEnabled && (
+        <button class="icon-btn" type="button" data-cart-open aria-label={t("header.cart")}>
+          <Icon name="bag" size={22} />
+          <span class="cart-badge" data-cart-count data-empty="true">0</span>
+        </button>
+      )}
+    </div>
+  </div>
+</header>
+<MobileMenu menu={menu} />
+{showSearch && <SearchDialog />}

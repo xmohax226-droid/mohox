@@ -1,0 +1,11 @@
+---
+import { richTextToHtml, type RichTextDocument } from "@wocart/theme";
+
+interface Props {
+  text?: RichTextDocument;
+}
+
+const { text } = Astro.props;
+const html = text ? richTextToHtml(text, { inline: true }) : "";
+---
+{html && <p class="product-text" set:html={html} />}

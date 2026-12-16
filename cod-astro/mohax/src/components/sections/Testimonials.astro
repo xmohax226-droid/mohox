@@ -1,0 +1,57 @@
+---
+/**
+ * What shoppers say: the best recent reviews of the store's most reviewed
+ * products, each with the product it is about. Real reviews only — none, or
+ * reviews turned off, and the section is not there.
+ */
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Rating from "@/components/ui/Rating.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { createTranslator, formatDate } from "@/lib/i18n";
+import type { TestimonialReview } from "@/theme/sections/testimonials";
+
+interface Props {
+  reviews?: TestimonialReview[];
+  title?: string;
+  accent?: string;
+  subtitle?: string;
+  align?: "center" | "start";
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { reviews = [], title, accent, subtitle, align, scheme, style, blocks } = Astro.props;
+const { content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+---
+{reviews.length > 0 ? (
+  <Section scheme={scheme} style={style}>
+    <SectionHeading title={title} accent={accent} subtitle={subtitle} align={align} />
+    <div class="testimonials">
+      {reviews.map(({ review, product }) => (
+        <figure class="testimonial">
+          <Rating rating={review.rating} size={15} />
+          <blockquote class="testimonial__quote" dir="auto">{review.body}</blockquote>
+          <figcaption class="testimonial__top">
+            <span class="testimonial__avatar" aria-hidden="true">{review.customerName.slice(0, 1)}</span>
+            <span>
+              <span class="testimonial__name" dir="auto">{review.customerName}</span>
+              <span class="testimonial__date">
+                {review.verified && <span class="verified"><Icon name="check-circle" size={13} />{t("product.verified")}</span>}
+                <time datetime={review.createdAt}>{formatDate(review.createdAt, locale)}</time>
+              </span>
+            </span>
+          </figcaption>
+          <a class="testimonial__product" href={product.href} dir="auto">{product.name}</a>
+        </figure>
+      ))}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.testimonials" icon="quote" />
+) : null}

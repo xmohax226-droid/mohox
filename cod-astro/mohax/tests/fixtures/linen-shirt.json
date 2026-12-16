@@ -1,0 +1,128 @@
+{
+ "id": "fixture:product:shirt",
+ "name": "قميص كتان",
+ "description": "<h3>لماذا ستحبه</h3><ul><li>كتان 100%</li><li>قصة مريحة</li></ul><p><strong>نصيحة:</strong> اغسله على 30°.</p>",
+ "descriptionFormat": "html",
+ "handle": "linen-shirt",
+ "currency": "DZD",
+ "price": 2400,
+ "compareAtPrice": 2900,
+ "type": "PHYSICAL",
+ "hasVariants": true,
+ "variantOptions": [
+  {
+   "name": "المقاس",
+   "values": [
+    {
+     "value": "S"
+    },
+    {
+     "value": "M"
+    },
+    {
+     "value": "L"
+    }
+   ]
+  }
+ ],
+ "sku": null,
+ "inventory": 36,
+ "trackInventory": true,
+ "lowStockThreshold": 5,
+ "categoryId": "fixture:category:clothing",
+ "tags": [
+  "essentials"
+ ],
+ "descriptionPlain": "لماذا ستحبه كتان 100% قصة مريحة نصيحة: اغسله على 30°.",
+ "category": {
+  "id": "fixture:category:clothing",
+  "name": "ملابس",
+  "slug": "clothing",
+  "description": "ملابس مريحة لكل يوم.",
+  "parentId": null,
+  "image": null,
+  "metaTitle": null,
+  "metaDescription": null,
+  "metaKeywords": null,
+  "position": 100,
+  "createdAt": "2026-10-23T18:00:00.000Z",
+  "updatedAt": "2026-10-23T18:00:00.000Z"
+ },
+ "variants": [
+  {
+   "id": "fixture:variant:shirt:s",
+   "variations": {
+    "المقاس": "S"
+   },
+   "price": 2400,
+   "compareAtPrice": null,
+   "sku": "LINEN-SHIRT-S",
+   "inventory": 12,
+   "lowStockThreshold": 5,
+   "imageId": null,
+   "isDefault": true
+  },
+  {
+   "id": "fixture:variant:shirt:m",
+   "variations": {
+    "المقاس": "M"
+   },
+   "price": 2400,
+   "compareAtPrice": null,
+   "sku": "LINEN-SHIRT-M",
+   "inventory": 14,
+   "lowStockThreshold": 5,
+   "imageId": null,
+   "isDefault": false
+  },
+  {
+   "id": "fixture:variant:shirt:l",
+   "variations": {
+    "المقاس": "L"
+   },
+   "price": 2600,
+   "compareAtPrice": null,
+   "sku": "LINEN-SHIRT-L",
+   "inventory": 10,
+   "lowStockThreshold": 5,
+   "imageId": null,
+   "isDefault": false
+  }
+ ],
+ "images": [],
+ "quantityPricing": null,
+ "offers": [
+  {
+   "id": "fixture:offer:shirt-gift",
+   "name": "اشترِ 2 واحصل على حقيبة هدية",
+   "discountType": "free",
+   "triggerQuantity": 2,
+   "triggerVariantId": null,
+   "rewardQuantity": 1,
+   "rewardProductId": "fixture:product:gift-bag",
+   "rewardProductName": "حقيبة هدية",
+   "rewardVariantId": null,
+   "rewardVariantLabel": null,
+   "rewardUnitPrice": 1200
+  },
+  {
+   "id": "fixture:offer:shirt-ship",
+   "name": "3 قطع والتوصيل مجاني",
+   "discountType": "free_shipping",
+   "triggerQuantity": 3,
+   "triggerVariantId": null,
+   "rewardQuantity": 0,
+   "rewardProductId": null,
+   "rewardProductName": "",
+   "rewardVariantId": null,
+   "rewardVariantLabel": null,
+   "rewardUnitPrice": null
+  }
+ ],
+ "reviewStats": {
+  "avgRating": 4.7,
+  "reviewCount": 3
+ },
+ "metaTitle": null,
+ "metaDescription": null
+}

@@ -1,0 +1,68 @@
+---
+/**
+ * The order's confirmation: its number, what it costs on delivery, what
+ * happens next, and the ways on — a message to the store, the tracking page,
+ * the catalog. The words and which ways show are the merchant's. In the
+ * editor's preview, where no order was placed, it shows an example number.
+ */
+import type { StyleValue } from "@wocart/theme";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import Section from "@/components/ui/Section.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+import { money } from "@/lib/money";
+import { storeWhatsApp } from "@/lib/whatsapp";
+
+interface Props {
+  order?: { number: string; total: number | null };
+  title?: string;
+  subtitle?: string;
+  note?: string;
+  showContact?: boolean;
+  showTrack?: boolean;
+  showContinue?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { order, title, subtitle, note, showContact = true, showTrack = true, showContinue = true, scheme, style } = Astro.props;
+const store = Astro.locals.store;
+const { config, locale, routing } = store;
+const t = createTranslator(store.content, locale);
+const number = order?.number ?? "";
+// A question about the order goes to the store's WhatsApp, else to its contact page.
+const whatsapp = storeWhatsApp(store, Astro, { kind: "order", order: number });
+const contactHref = whatsapp ? whatsapp.href : localizeHref(storefrontPath("contact"), locale, routing);
+const contactLabel = whatsapp ? whatsapp.orderButtonLabel : t("nav.contact");
+const trackHref = `${localizeHref(storefrontPath("trackOrder"), locale, routing)}?${new URLSearchParams({ order: number })}`;
+const symbol = config.currencySymbol || config.currency;
+---
+{order && (
+  <Section scheme={scheme} style={style} class="thanks">
+    <div class="thanks__card">
+      <span class="thanks__icon"><Icon name="check-circle" size={32} /></span>
+      {title && <h1>{title}</h1>}
+      {subtitle && <p class="thanks__subtitle">{subtitle}</p>}
+      <div class="thanks__number">
+        <small>{t("thankYou.orderNumber")}</small>
+        <strong dir="ltr">{number}</strong>
+      </div>
+      <div class="thanks__details">
+        {order.total !== null && <div><small>{t("thankYou.total")}</small><strong>{money(order.total, symbol, locale)}</strong></div>}
+        <div><small>{t("thankYou.payment")}</small><strong>{t("thankYou.cod")}</strong></div>
+      </div>
+      {note && <p class="thanks__note">{note}</p>}
+      {(showContact || showTrack || showContinue) && (
+        <div class="thanks__actions">
+          {showContact && (
+            <a class="btn" href={contactHref} target={whatsapp ? "_blank" : undefined} rel={whatsapp ? "noopener noreferrer" : undefined}>
+              <Icon name="whatsapp" size={18} /> {contactLabel}
+            </a>
+          )}
+          {showTrack && <a class="btn btn--ghost" href={trackHref}><Icon name="truck" size={18} /> {t("nav.track")}</a>}
+          {showContinue && <a class="btn btn--link" href={localizeHref(storefrontPath("catalog"), locale, routing)}>{t("thankYou.continue")}</a>}
+        </div>
+      )}
+    </div>
+  </Section>
+)}

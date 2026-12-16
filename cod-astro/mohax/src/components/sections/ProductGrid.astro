@@ -1,0 +1,47 @@
+---
+import type { ProductList } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import ProductCard from "@/components/ui/ProductCard.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  products?: ProductList[];
+  title?: string;
+  accent?: string;
+  subtitle?: string;
+  align?: "center" | "start";
+  collection?: string;
+  columns?: number;
+  layout?: "grid" | "carousel";
+  showViewAll?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { products = [], title, accent, subtitle, align, collection = "", columns = 4, layout = "grid", showViewAll = true, scheme, style, blocks } = Astro.props;
+const { locale, routing, content } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const allHref = localizeHref(collection ? storefrontPath("collection", { handle: collection }) : storefrontPath("catalog"), locale, routing);
+---
+{products.length > 0 ? (
+  <Section scheme={scheme} style={style}>
+    <SectionHeading title={title} accent={accent} subtitle={subtitle} align={align} />
+    <div class:list={["product-grid", layout === "carousel" && "product-grid--carousel"]} style={`--columns:${columns}`}>
+      {products.map((product) => <ProductCard product={product} />)}
+    </div>
+    {showViewAll && (
+      <p class="section-more">
+        <a class="link-arrow" href={allHref}>{t("common.viewAll")} <Icon name="arrow-right" size={16} class="icon-directional" /></a>
+      </p>
+    )}
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.products" icon="bag" />
+) : null}

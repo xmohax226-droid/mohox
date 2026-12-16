@@ -1,0 +1,11 @@
+---
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordForm";
+import { PublicAuthPageApp } from "@/features/auth/components/PublicAuthPageApp";
+---
+
+<AuthLayout>
+  <PublicAuthPageApp client:only="react">
+    <ForgotPasswordForm client:only="react" />
+  </PublicAuthPageApp>
+</AuthLayout>

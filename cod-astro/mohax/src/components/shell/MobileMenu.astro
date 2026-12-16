@@ -1,0 +1,65 @@
+---
+import type { StoreMenu } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import Logo from "@/components/ui/Logo.astro";
+import { createTranslator } from "@/lib/i18n";
+import { isActivePath, menuHref } from "@/lib/nav";
+import { storeWhatsApp } from "@/lib/whatsapp";
+
+interface Props {
+  menu: StoreMenu;
+}
+
+const { menu } = Astro.props;
+const { routing, languages, locale, settings, content, pathname } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const here = localizeHref(pathname, locale, routing);
+const whatsapp = storeWhatsApp(Astro.locals.store, Astro);
+const social = settings.socialLinks.filter((link) => link.href);
+---
+<div class="mobile-menu" id="mobile-menu" data-mobile-menu data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
+  <div class="mobile-menu__panel">
+    <div class="mobile-menu__head">
+      <a class="brand" href={localizeHref(storefrontPath("home"), locale, routing)}>
+        <Logo imageClass="brand__img" textClass="brand__text" height={34} loading="lazy" />
+      </a>
+      <button class="icon-btn" type="button" data-menu-close aria-label={t("header.closeMenu")}><Icon name="close" size={24} /></button>
+    </div>
+
+    <nav class="mobile-nav" aria-label={t("nav.menu")}>
+      {menu.items.map((item) => {
+        const href = menuHref(item, locale, routing);
+        return item.children.length > 0 ? (
+          <details>
+            <summary>{item.label}<Icon name="chevron-down" size={18} /></summary>
+            <div>
+              <a href={href}>{t("common.viewAll")}</a>
+              {item.children.map((group) => <a href={menuHref(group, locale, routing)}>{group.label}</a>)}
+            </div>
+          </details>
+        ) : (
+          <a href={href} aria-current={isActivePath(href, here) ? "page" : undefined}>{item.label}<Icon name="chevron-right" size={16} class="icon-directional" /></a>
+        );
+      })}
+    </nav>
+
+    <div class="mobile-menu__foot">
+      <a class="mobile-menu__link" href={localizeHref(storefrontPath("contact"), locale, routing)}><Icon name="mail" size={17} />{t("nav.contact")}</a>
+      {whatsapp && <a class="mobile-menu__link" href={whatsapp.href} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={17} />{t("contact.whatsapp")}</a>}
+      {languages.length > 0 && (
+        <div class="mobile-menu__languages" role="group" aria-label={t("nav.language")}>
+          {languages.map((language) => (
+            <a href={language.href} hreflang={language.code} lang={language.code} aria-current={language.code === locale ? "true" : undefined}>{language.label}</a>
+          ))}
+        </div>
+      )}
+      {social.length > 0 && (
+        <div class="mobile-menu__social">
+          {social.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label || link.network}><Icon name={link.network} size={18} /></a>)}
+        </div>
+      )}
+    </div>
+  </div>
+  <button class="mobile-menu__scrim" type="button" data-menu-close tabindex="-1" aria-label={t("header.closeMenu")}></button>
+</div>

@@ -1,0 +1,22 @@
+---
+import type { Product } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product?: Product | null;
+  showLowStock?: boolean;
+}
+
+const { product, showLowStock = true } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const view = product ? getProductView(product) : null;
+const inventory = view?.defaultVariant?.inventory ?? product?.inventory ?? 0;
+---
+{product && view && (
+  <p class="stock-line" data-stock data-low-alert={showLowStock ? "true" : "false"} data-low={showLowStock && view.isLowStock ? "true" : "false"} data-out={view.isOutOfStock ? "true" : "false"}>
+    <Icon name={view.isOutOfStock ? "alert" : "check-circle"} size={16} />
+    <span data-stock-text>{view.isOutOfStock ? t("product.soldOut") : showLowStock && view.isLowStock ? t("product.lowStock", { count: inventory }) : t("common.inStock")}</span>
+  </p>
+)}

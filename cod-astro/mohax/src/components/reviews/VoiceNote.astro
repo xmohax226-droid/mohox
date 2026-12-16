@@ -1,0 +1,60 @@
+---
+/**
+ * A shopper's voice note: one round button to play — a spinner while it
+ * loads, a retry if it fails — a wave that fills as it plays, and the time.
+ * Under the wave is a real range input, so the keyboard moves a second per
+ * arrow and a screen reader hears where it is. Time runs left to right in
+ * every language: the wave never mirrors.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  src?: string;
+  durationMs?: number | null;
+}
+
+const { src = "", durationMs = null } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const seconds = durationMs ? Math.round(durationMs / 1000) : 0;
+const length = seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : "";
+---
+<div
+  class="voice-note"
+  data-voice-note
+  data-state="idle"
+  data-duration-ms={durationMs ?? 0}
+  role="group"
+  aria-label={t("reviews.voice")}
+  aria-busy="false"
+  data-label-play={t("reviews.play")}
+  data-label-pause={t("reviews.pause")}
+  data-label-retry={t("reviews.voiceRetry")}
+  data-label-error={t("reviews.voiceError")}
+  data-label-position={Astro.locals.store.content["reviews.voicePosition"]}
+>
+  <button class="voice-note__play" type="button" data-voice-play aria-label={t("reviews.play")}>
+    <Icon name="play" size={16} class="voice-note__icon voice-note__icon--play" />
+    <Icon name="pause" size={16} class="voice-note__icon voice-note__icon--pause" />
+    <Icon name="refresh" size={17} class="voice-note__icon voice-note__icon--retry" />
+    <span class="voice-note__spinner" aria-hidden="true"></span>
+  </button>
+  <div class="voice-note__track" dir="ltr">
+    <span class="voice-note__bars" aria-hidden="true">{Array.from({ length: 28 }, (_, index) => <i style={`--h:${30 + ((index * 37) % 70)}%`}></i>)}</span>
+    <input
+      class="voice-note__seek"
+      type="range"
+      min="0"
+      max={Math.max(1, seconds)}
+      step="1"
+      value="0"
+      disabled={seconds === 0}
+      data-voice-seek
+      aria-label={t("reviews.voiceSeek")}
+      aria-valuetext={t("reviews.voicePosition", { elapsed: "0:00", total: length || "0:00" })}
+    />
+  </div>
+  <time class="voice-note__time" data-voice-time data-length={length} dir="ltr" aria-hidden="true">{length}</time>
+  <span class="voice-note__error" data-voice-error role="status" aria-live="polite"></span>
+  <audio preload="none" src={src || undefined} data-voice-audio></audio>
+</div>

@@ -1,0 +1,57 @@
+---
+import { localizeHref } from "@wocart/storefront";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import type { StyleValue } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import Section from "@/components/ui/Section.astro";
+
+interface Props {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  primaryLabel?: string;
+  primaryHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { badge, title, subtitle, primaryLabel, primaryHref, secondaryLabel, secondaryHref, scheme, style, blocks } = Astro.props;
+const { locale, routing } = Astro.locals.store;
+const visible = Boolean(title || badge);
+---
+{visible ? (
+  <Section scheme={scheme} style={style}>
+    <div class="frame-hero">
+      {badge && (
+        <span class="frame-hero__badge">
+          <Icon name="frame" size={16} />
+          <span>{badge}</span>
+        </span>
+      )}
+      {title && <h1 class="frame-hero__title">{title}</h1>}
+      {subtitle && <p class="frame-hero__subtitle">{subtitle}</p>}
+      {(primaryLabel || secondaryLabel) && (
+        <div class="frame-hero__actions">
+          {primaryLabel && primaryHref && (
+            <a class="btn btn--lg" href={localizeHref(primaryHref, locale, routing)} data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon">
+              {primaryLabel}
+              <Icon name="chevron-right" size={18} class="icon-directional" />
+            </a>
+          )}
+          {secondaryLabel && secondaryHref && (
+            <a class="frame-btn-secondary" href={localizeHref(secondaryHref, locale, routing)} data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary">
+              <Icon name="grid" size={18} />
+              {secondaryLabel}
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.frameHero" icon="frame" />
+) : null}

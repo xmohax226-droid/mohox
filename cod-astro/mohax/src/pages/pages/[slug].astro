@@ -1,0 +1,16 @@
+---
+import { notFound } from "@wocart/storefront/astro";
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+
+const store = Astro.locals.store;
+const slug = Astro.params.slug ?? "";
+const reads = createReadCache();
+const page = await reads.get(`page:${slug}`, () => store.client.pages.get(slug));
+if (!page) return notFound(Astro);
+const saved = await store.client.pageData.get("page");
+---
+<StoreLayout title={page.metaTitle || page.title} description={page.metaDescription || page.title} pageType="page">
+  <Sections surface="page" document={saved} params={{ slug }} reads={reads} />
+</StoreLayout>

@@ -1,0 +1,12 @@
+/*
+ * The theme's styles, in the order they build on each other. The brand —
+ * colors, fonts, corners, spacing, shadows — lives in tokens.css; every other
+ * file reads those tokens and never hard-codes a brand value.
+ */
+@import "./tokens.css";
+@import "./base.css";
+@import "./shell.css";
+@import "./sections.css";
+@import "./product.css";
+@import "./checkout.css";
+@import "./reviews.css";

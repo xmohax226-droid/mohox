@@ -1,0 +1,33 @@
+---
+import type { Product } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product?: Product | null;
+  title?: string;
+  open?: boolean;
+}
+
+const { product, title = "", open = false } = Astro.props;
+const { content, locale, routing } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const rows = product
+  ? [
+      product.category && { label: t("product.category"), value: product.category.name, href: localizeHref(storefrontPath("category", { slug: product.category.slug }), locale, routing) },
+      product.sku && { label: t("product.sku"), value: product.sku },
+      product.tags.length > 0 && { label: t("product.tags"), value: product.tags.slice(0, 6).join(" · ") },
+    ].filter((row): row is { label: string; value: string; href?: string } => Boolean(row))
+  : [];
+---
+{rows.length > 0 && (
+  <details class="accordion" open={open}>
+    <summary>{title}<Icon name="chevron-down" size={17} /></summary>
+    <dl class="accordion__body product-facts">
+      {rows.map((row) => (
+        <div><dt>{row.label}</dt><dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd></div>
+      ))}
+    </dl>
+  </details>
+)}

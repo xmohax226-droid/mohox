@@ -1,0 +1,16 @@
+---
+import type { Product } from "@wocart/storefront";
+import Rating from "@/components/ui/Rating.astro";
+
+interface Props {
+  product?: Product | null;
+}
+
+const { product } = Astro.props;
+const stats = product?.reviewStats;
+---
+{stats && stats.reviewCount > 0 && (
+  <a class="product-rating" href="#reviews">
+    <Rating rating={stats.avgRating} count={stats.reviewCount} />
+  </a>
+)}

@@ -1,0 +1,31 @@
+---
+/**
+ * Previous and next between a listing's pages, and where the shopper is —
+ * "page 2 of 5" when the listing knows its size.
+ */
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  page: number;
+  hasNext: boolean;
+  /** How many pages the listing fills. */
+  pages: number;
+  href: (page: number) => string;
+}
+
+const { page, hasNext, pages, href } = Astro.props;
+const { content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+---
+{(page > 1 || hasNext) && (
+  <nav class="pagination" aria-label={t("a11y.pagination")}>
+    {page > 1 ? (
+      <a class="btn btn--ghost btn--sm" href={href(page - 1)} rel="prev"><Icon name="chevron-left" size={16} class="icon-directional" />{t("common.previous")}</a>
+    ) : <span></span>}
+    <span class="pagination__page">{pages >= page ? t("listing.pageOf", { page, pages }) : t("listing.page", { page })}</span>
+    {hasNext ? (
+      <a class="btn btn--ghost btn--sm" href={href(page + 1)} rel="next">{t("common.next")}<Icon name="chevron-right" size={16} class="icon-directional" /></a>
+    ) : <span></span>}
+  </nav>
+)}

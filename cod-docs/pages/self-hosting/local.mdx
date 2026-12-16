@@ -1,0 +1,155 @@
+---
+description: Run the Wocart API server, dashboard and storefront on your machine, with a local database and no Cloudflare resources.
+---
+
+import { Callout } from "zudoku/ui/Callout";
+
+# Run Wocart locally
+
+Locally, everything runs on Cloudflare's local runtime: the database, the
+media bucket and the key-value stores are files on your machine. You need no
+Cloudflare resources until you [deploy](/self-hosting/deploy).
+
+<Callout type="info" title="What you need">
+Node 22.12 or newer, npm, and git.
+</Callout>
+
+## 1. Clone and install
+
+```bash
+git clone https://github.com/bighadj22/Wocart.git
+cd Wocart
+npm ci
+```
+
+One install at the root covers the API server, the dashboard and the shared
+code. The storefront has its own install (step 3).
+
+## 2. Copy the configuration
+
+Each application ships an example of every file it reads. Copy them:
+
+```bash
+cp .env.example .env
+
+cd cod-server
+cp wrangler.toml.example wrangler.toml
+cp .dev.vars.example .dev.vars
+
+cd ../cod-client-astro
+cp wrangler.toml.example wrangler.toml
+cp .dev.vars.example .dev.vars
+```
+
+Then set these values. Sign-in runs on the API server; the dashboard
+forwards it there, signed with a secret both share:
+
+| File | Value |
+| --- | --- |
+| `cod-server/.dev.vars` | `BETTER_AUTH_SECRET` and `AUTH_FORWARD_SECRET`: two long random values (`openssl rand -hex 32`) |
+| `cod-client-astro/.dev.vars` | `AUTH_FORWARD_SECRET`: the same value as the API server's |
+| `cod-client-astro/.dev.vars` | `PUBLIC_API_URL=http://localhost:8787` and `COD_SERVER_URL=http://localhost:8787` |
+
+Everything else works as shipped. [Configuration](/self-hosting/configuration)
+lists every value.
+
+## 3. Set up the storefront
+
+```bash
+cd ../cod-astro/theme-00
+npm ci
+cp .dev.vars.example .dev.vars
+```
+
+The example already holds the local store key the database setup creates in
+the next step, and the local API's address.
+
+## 4. Create the database and the admin
+
+```bash
+cd ../../cod-server
+npm run db:setup:local
+
+cd ../cod-client-astro
+ADMIN_EMAIL=you@example.com ADMIN_NAME=You npm run seed:admin
+```
+
+`db:setup:local` applies every migration and creates the store: its API key,
+menus, default collections, legal pages and a shipping profile.
+`seed:admin` creates your dashboard account and prints its password and a
+merchant API key. **Save them: they are shown once.**
+
+Running `db:setup:local` again changes nothing the store already has.
+Running `seed:admin` again for the same email gives that account a new
+password and a new API key: use it when you lose them.
+
+### Studio
+
+A new store starts with Studio, the theme editor
+([Studio](/extensions/studio)). From the
+repository's root:
+
+```bash
+npm run extensions -- defaults
+npx @wocart/studio keys --out .wocart-studio-keys \
+  --server-vars cod-server/.dev.vars \
+  --storefront-vars cod-astro/theme-00/.dev.vars
+```
+
+## 5. Start the three applications
+
+Run each in its own terminal:
+
+```bash
+cd cod-server && npm run dev                      # API on http://localhost:8787
+cd cod-client-astro && npm run dev                # dashboard on http://localhost:4321
+cd cod-astro/theme-00 && npm run dev -- --port 4322   # storefront on http://localhost:4322
+```
+
+The dashboard and the storefront both default to port 4321, so one of them
+takes another port.
+
+From the repository root, `npm run dev:server` and `npm run dev:dashboard`
+start the API and the dashboard the same way, and `npm run db:setup:local` and
+`npm run seed:admin` do step 4. They pass no extra options through: to choose a
+port, use the package's own command as above.
+
+Sign in to the dashboard with the account from step 4. The API reference
+is served by the server at `http://localhost:8787/api/docs`. For Studio, set
+**Settings → General → Storefront domain** to `localhost:4322`, then open
+**Design**.
+
+## The local data
+
+The API server and the dashboard share one local database, kept in
+`.wrangler-shared/` at the repository root. Delete that folder to start over,
+then run step 4 again.
+
+<Callout type="caution" title="Sign-in fails on a fresh checkout">
+The database was not set up. Run `npm run db:setup:local` in `cod-server`,
+then `npm run seed:admin` in `cod-client-astro`.
+</Callout>
+
+## Optional services
+
+Each of these is off until you configure it, and the store works without it:
+
+| Service | Locally |
+| --- | --- |
+| Media on ImageKit | Images are kept in the local bucket and served by the API at `/media/<key>`. To use ImageKit, see [Media](/self-hosting/media) |
+| AI agents (MCP) | Set `MCP_LOGIN_TICKET_SECRET` in `cod-server/.dev.vars` |
+| Review photos and voice notes | Set `REVIEW_UPLOAD_SECRET` in `cod-server/.dev.vars`; without it reviews are text only |
+| Telegram | Telegram cannot call `localhost`: put a tunnel's https origin in `TELEGRAM_UPDATES_ORIGIN` |
+| E-com Delivery's webhook | E-com cannot call `localhost`: put a tunnel's https origin in `CARRIER_WEBHOOKS_ORIGIN`; its parcels are checked every five minutes without it |
+
+## Run the tests
+
+```bash
+npm run typecheck && npm test                   # from the root: the API, then the dashboard
+(cd cod-astro/theme-00 && npm ci && npm test)   # the storefront theme
+```
+
+To check one package, run the same commands inside `cod-server` or
+`cod-client-astro`.
+
+The tests need no network and no credentials.

@@ -1,0 +1,19 @@
+---
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const { content, locale, routing } = Astro.locals.store;
+const t = createTranslator(content, locale);
+---
+<dialog class="search-dialog" data-search-dialog aria-labelledby="search-dialog-title">
+  <div class="search-dialog__head">
+    <strong id="search-dialog-title">{t("search.title")}</strong>
+    <button class="icon-btn" type="button" data-search-close aria-label={t("common.close")}><Icon name="close" size={22} /></button>
+  </div>
+  <form method="get" action={localizeHref(storefrontPath("search"), locale, routing)} role="search">
+    <Icon name="search" size={19} class="search-dialog__icon" />
+    <input class="input" type="search" name="q" placeholder={t("search.placeholder")} aria-label={t("search.placeholder")} autocomplete="off" enterkeyhint="search" required />
+    <button class="btn" type="submit">{t("search.submit")}</button>
+  </form>
+</dialog>

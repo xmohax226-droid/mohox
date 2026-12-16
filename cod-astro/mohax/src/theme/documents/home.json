@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "surface": "home",
+  "sections": [
+    {
+      "id": "frame-hero",
+      "type": "frame-hero",
+      "props": {
+        "badge": {
+          "ar": "إطارات مخصصة · 5 مقاسات قياسية",
+          "fr": "Cadres personnalisés · 5 formats standards",
+          "en": "Custom frames · 5 standard sizes"
+        },
+        "title": {
+          "ar": "ابني هديتك لنفسك",
+          "fr": "Créez votre cadeau pour vous-même",
+          "en": "Build your gift for yourself"
+        },
+        "subtitle": {
+          "ar": "اختر لحظتك المفضلة، لوحتك الفنية، أو البوستر الأقرب لذوقك، وصمّم لها إطاراً بالأسود أو الأبيض يليق بمساحتك الخاصة ويبقى معك لسنوات.",
+          "fr": "Choisissez votre moment préféré, votre œuvre ou votre affiche favorite, et encadrez-la en noir ou blanc, digne de votre espace, pour des années.",
+          "en": "Pick your favorite moment, artwork or poster, and frame it in black or white for your space, made to last for years."
+        },
+        "primaryLabel": {
+          "ar": "صمّم إطارك الآن",
+          "fr": "Créez votre cadre",
+          "en": "Design your frame now"
+        },
+        "primaryHref": "/customize",
+        "secondaryLabel": {
+          "ar": "استكشف الإطارات",
+          "fr": "Découvrir les cadres",
+          "en": "Explore frames"
+        },
+        "secondaryHref": "/#showcase"
+      }
+    },
+    {
+      "id": "frame-showcase",
+      "type": "frame-showcase",
+      "props": {
+        "title": {
+          "ar": "صورك الشخصية، لوحاتك الفنية، وبوستراتك الأيقونية في إطار واحد",
+          "fr": "Vos photos, vos œuvres et vos affiches iconiques dans un seul cadre",
+          "en": "Your photos, artwork and iconic posters in one frame"
+        },
+        "body": {
+          "ar": "تحكم كامل في لون الإطار، عرض الحاشية البيضاء، والمقاس المناسب لجدارك من 20 × 30 سم حتى 70 × 100 سم.",
+          "fr": "Contrôle total de la couleur du cadre, de la passe-partout et du format adapté à votre mur, de 20 × 30 cm à 70 × 100 cm.",
+          "en": "Full control over frame color, mat width and the size that fits your wall, from 20 × 30 cm to 70 × 100 cm."
+        },
+        "sizes": "20×30 — 70×100 cm"
+      }
+    },
+    {
+      "id": "frame-cards",
+      "type": "frame-cards",
+      "props": {
+        "cards": [
+          {
+            "id": "personal",
+            "props": {
+              "title": {
+                "ar": "الذكريات والصور الشخصية",
+                "fr": "Souvenirs et photos personnelles",
+                "en": "Memories & personal photos"
+              },
+              "body": {
+                "ar": "ارفع صورتك مباشرة واحصل على معاينة فورية داخل إطار أسود مطفي أو أبيض نقي.",
+                "fr": "Téléversez votre photo et voyez-la aussitôt dans un cadre noir mat ou blanc pur.",
+                "en": "Upload your photo and preview it instantly in a matte black or pure white frame."
+              },
+              "href": "/customize"
+            }
+          },
+          {
+            "id": "posters",
+            "props": {
+              "title": {
+                "ar": "اللوحات والبوسترات الأيقونية",
+                "fr": "Tableaux et affiches iconiques",
+                "en": "Artwork & iconic posters"
+              },
+              "body": {
+                "ar": "تشكيلة مختارة من البوسترات الفنية والطباعات المحدودة جاهزة للتأطير والتعليق فوراً.",
+                "fr": "Une sélection d'affiches artistiques et d'impressions limitées, prêtes à encadrer et accrocher.",
+                "en": "A curated selection of artwork posters and limited prints, ready to frame and hang."
+              },
+              "href": "/customize"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-features",
+      "type": "frame-features",
+      "props": {
+        "title": {
+          "ar": "جودة المعارض في كل تفصيل",
+          "fr": "La qualité d'exposition dans chaque détail",
+          "en": "Gallery quality in every detail"
+        },
+        "subtitle": {
+          "ar": "صممنا كل كادر ليجمع بين بساطة المظهر ومتانة الخامات من لحظة الطباعة حتى وصوله لباب منزلك.",
+          "fr": "Chaque cadre allie simplicité du look et solidité des matériaux, de l'impression jusqu'à votre porte.",
+          "en": "Every frame joins a simple look with durable materials, from printing to your front door."
+        },
+        "items": [
+          {
+            "id": "print",
+            "props": {
+              "icon": "image",
+              "tag": "300 DPI",
+              "title": {
+                "ar": "طباعة فائقة الوضوح",
+                "fr": "Impression ultra-nette",
+                "en": "Ultra-clear printing"
+              },
+              "body": {
+                "ar": "طباعة أرشيفية بدقة 300 نقطة في البوصة على ورق فني قطني بوزن 250 جم يحفظ أدق التفاصيل دون بهتان.",
+                "fr": "Impression archivistique 300 dpi sur papier coton 250 g qui conserve les moindres détails sans jaunir.",
+                "en": "Archival 300 dpi printing on 250 g cotton art paper that keeps the finest detail from fading."
+              }
+            }
+          },
+          {
+            "id": "build",
+            "props": {
+              "icon": "shield",
+              "tag": "2 FINISHES",
+              "title": {
+                "ar": "متانة وإتقان بالأسود والأبيض",
+                "fr": "Solidité et finition noir et blanc",
+                "en": "Built to last in black & white"
+              },
+              "body": {
+                "ar": "إطارات خشبية صلبة بتشطيب أسود عميق أو أبيض نقي، مزودة بزجاج أكريليك شفاف مضاد للانعكاس والكسر.",
+                "fr": "Cadres en bois massif, finition noir profond ou blanc pur, avec verre acrylique transparent anti-reflet et anti-casse.",
+                "en": "Solid wood frames in deep black or pure white, with clear anti-glare acrylic glazing."
+              }
+            }
+          },
+          {
+            "id": "glare",
+            "props": {
+              "icon": "eye",
+              "tag": "ANTI-GLARE",
+              "title": {
+                "ar": "وضوح بلا انعكاس",
+                "fr": "Clarté sans reflets",
+                "en": "Glare-free clarity"
+              },
+              "body": {
+                "ar": "زجاج أكريليك شفاف يحمي صورتك ويحفظ ألوانها الحقيقية دون انعكاس مزعج.",
+                "fr": "Un verre acrylique transparent protège votre photo et garde ses vraies couleurs, sans reflet gênant.",
+                "en": "Clear acrylic glazing protects your photo and keeps its true colors, with no harsh reflections."
+              }
+            }
+          },
+          {
+            "id": "delivery",
+            "props": {
+              "icon": "truck",
+              "tag": "AT YOUR DOOR",
+              "title": {
+                "ar": "يصل حتى باب منزلك",
+                "fr": "Jusqu'à votre porte",
+                "en": "To your door"
+              },
+              "body": {
+                "ar": "نجهز إطارك بعناية، جاهزاً للتعليق في بيتك.",
+                "fr": "Nous préparons votre cadre avec soin, prêt à accrocher chez vous.",
+                "en": "We prepare your frame with care, ready to hang at home."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reviews",
+      "type": "testimonials",
+      "props": {
+        "scheme": "muted"
+      }
+    },
+    {
+      "id": "faq",
+      "type": "faq",
+      "props": {
+        "items": [
+          {
+            "id": "f1",
+            "props": {
+              "question": {
+                "ar": "كيف أدفع؟",
+                "fr": "Comment payer ?",
+                "en": "How do I pay?"
+              },
+              "answer": {
+                "ar": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "تدفع نقدًا عند استلام الطلب، لا شيء قبل ذلك."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "fr": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Vous payez en espèces à la réception, rien avant."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "en": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "You pay cash when the order arrives — nothing before."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "f2",
+            "props": {
+              "question": {
+                "ar": "كم سعر التوصيل؟",
+                "fr": "Combien coûte la livraison ?",
+                "en": "How much is delivery?"
+              },
+              "answer": {
+                "ar": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "يختلف حسب ولايتك: تعرض استمارة الطلب سعر التوصيل قبل أن تؤكد."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "fr": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Cela dépend de votre wilaya : le formulaire de commande affiche les frais avant que vous confirmiez."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "en": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "It depends on your wilaya: the order form shows the fee before you confirm."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "f4",
+            "props": {
+              "question": {
+                "ar": "كيف أعرف أن طلبي وصل؟",
+                "fr": "Comment savoir si ma commande est reçue ?",
+                "en": "How do I know my order went through?"
+              },
+              "answer": {
+                "ar": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "يظهر لك رقم طلبك فور تأكيده. أدخله مع رقم هاتفك في صفحة تتبّع الطلب."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "fr": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Votre numéro de commande s'affiche dès que vous confirmez. Saisissez-le avec votre téléphone sur la page de suivi."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "en": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Your order number shows as soon as you confirm. Enter it with your phone on the order tracking page."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

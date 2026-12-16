@@ -1,0 +1,40 @@
+---
+/**
+ * The product: its photos, always there, beside the column the merchant
+ * arranges — name, price, stock, the order form and the rest. On a phone a
+ * bar keeps the price of the shopper's choice and the way to the form in
+ * reach while the form is out of view.
+ */
+import type { Product } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import Block from "@wocart/theme/astro/Block.astro";
+import Blocks from "@wocart/theme/astro/Blocks.astro";
+import type { BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import MobileBuyBar from "./MobileBuyBar.astro";
+import { browserProduct } from "@/lib/products";
+
+interface Props {
+  product?: Product | null;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { product, scheme, style, blocks } = Astro.props;
+const data = product ? JSON.stringify(browserProduct(product)).replace(/</g, "\\u003c") : "";
+---
+{product && blocks && (
+  <Section scheme={scheme} style={style} class="product-section">
+    <div class="product-detail" data-product data-product-form data-view-content="true">
+      <script type="application/json" data-product-data set:html={data}></script>
+      <div class="product-detail__media"><Block of={blocks} name="gallery" /></div>
+      <div class="product-info"><Blocks of={blocks} slot="info" /></div>
+      <MobileBuyBar product={product} />
+    </div>
+  </Section>
+)}
+
+<script>
+  import "@/scripts/product";
+</script>

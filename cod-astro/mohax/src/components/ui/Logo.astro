@@ -1,0 +1,36 @@
+---
+/**
+ * The store's logo, as uploaded in its settings, at the size the place it
+ * sits in asks for and in its own proportions; the store's name in its place
+ * when it has none.
+ */
+import { imageUrl } from "@/lib/images";
+
+interface Props {
+  /** The class the picture or the name wears. */
+  imageClass: string;
+  textClass: string;
+  /** The height it is shown at, in CSS pixels; the file is fetched sharp for it. */
+  height: number;
+  loading?: "eager" | "lazy";
+}
+
+const { imageClass, textClass, height, loading = "eager" } = Astro.props;
+const { config } = Astro.locals.store;
+const logo = config.logo;
+const ratio = logo?.width && logo.height ? logo.width / logo.height : null;
+const width = ratio ? Math.round(height * ratio) : undefined;
+---
+{logo ? (
+  <img
+    class={imageClass}
+    src={imageUrl(logo.url, config.media, Math.min(width ?? height * 4, 640) * 2) ?? logo.url}
+    alt={config.name}
+    width={width}
+    height={ratio ? height : undefined}
+    loading={loading}
+    decoding="async"
+  />
+) : (
+  <span class={textClass}>{config.name}</span>
+)}

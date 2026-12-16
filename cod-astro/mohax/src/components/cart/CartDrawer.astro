@@ -1,0 +1,47 @@
+---
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import CartSummary from "./CartSummary.astro";
+import FreeShipping from "./FreeShipping.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const { content, locale, routing } = Astro.locals.store;
+const t = createTranslator(content, locale);
+---
+<div class="cart-drawer" data-cart-drawer data-open="false" aria-hidden="true" inert>
+  <div class="cart-drawer__scrim" data-cart-close></div>
+  <aside class="cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div class="cart-drawer__head">
+      <h2 id="cart-drawer-title">{t("cart.title")} <span class="cart-drawer__count" data-cart-count-label></span></h2>
+      <button class="icon-btn" type="button" data-cart-close aria-label={t("common.close")}><Icon name="close" size={22} /></button>
+    </div>
+    <div class="cart-drawer__body">
+      <FreeShipping />
+      <p class="notice notice--warn" data-cart-validate-error hidden></p>
+      <div class="cart-drawer__empty" data-cart-empty>
+        <Icon name="bag" size={40} />
+        <h3>{t("cart.empty")}</h3>
+        <p>{t("cart.emptyHint")}</p>
+        <a class="btn btn--ghost btn--sm" href={localizeHref(storefrontPath("catalog"), locale, routing)}>{t("common.continueShopping")}</a>
+      </div>
+      <div data-cart-lines></div>
+      <div data-cart-rewards></div>
+    </div>
+    <div class="cart-drawer__foot">
+      <CartSummary />
+      <a class="btn btn--lg btn--block" href={localizeHref(storefrontPath("checkout"), locale, routing)} data-cart-checkout aria-disabled="true">{t("cart.checkout")}</a>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" data-toast data-visible="false" role="status">
+  <div class="toast__inner">
+    <Icon name="check-circle" size={18} />
+    <span data-toast-text></span>
+    <button class="toast__link" type="button" data-cart-open>{t("cart.viewCart")}</button>
+  </div>
+</div>
+
+<script>
+  import "@/scripts/cart";
+</script>

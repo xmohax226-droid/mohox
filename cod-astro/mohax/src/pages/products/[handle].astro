@@ -1,0 +1,37 @@
+---
+import { canonicalUrl, jsonLd, productMeta, productStructuredData } from "@wocart/storefront";
+import { notFound } from "@wocart/storefront/astro";
+import { actions } from "astro:actions";
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { readPlaceOrderOutcome } from "@/lib/order-outcome";
+import { createTranslator } from "@/lib/i18n";
+import { imageUrl } from "@/lib/images";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const handle = Astro.params.handle ?? "";
+const reads = createReadCache();
+const product = await reads.get(`product:${handle}`, () => store.client.products.get(handle));
+if (!product) return notFound(Astro);
+
+const outcome = readPlaceOrderOutcome(Astro.getActionResult(actions.placeOrder), store, t);
+if (outcome.redirect) return Astro.redirect(outcome.redirect);
+Astro.locals.placeOrderOutcome = outcome;
+
+const saved = await store.client.pageData.get("product");
+const cover = [...product.images].sort((a, b) => a.position - b.position)[0];
+const meta = productMeta(product);
+const structuredData = productStructuredData(product, { url: canonicalUrl((Astro.site ?? Astro.url).origin, store), storeName: store.config.name });
+---
+<StoreLayout
+  title={meta.title}
+  description={meta.description ?? t("brand.tagline")}
+  ogImage={imageUrl(cover?.url, store.config.media, 1200, 1)}
+  pageType="product"
+  whatsappProduct={product.name}
+>
+  <script slot="head" type="application/ld+json" set:html={jsonLd(structuredData)} />
+  <Sections surface="product" document={saved} params={{ handle }} reads={reads} />
+</StoreLayout>

@@ -1,0 +1,52 @@
+---
+/** A text page of the store — its terms, its delivery policy, a page of its own — under its title, with help beside it. */
+import type { StorePagePublic } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { createTranslator } from "@/lib/i18n";
+import { storeWhatsApp } from "@/lib/whatsapp";
+
+interface Props {
+  page?: StorePagePublic | null;
+  showBreadcrumbs?: boolean;
+  showHelp?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { page, showBreadcrumbs = true, showHelp = true, scheme, style, blocks } = Astro.props;
+const store = Astro.locals.store;
+const { config, content, locale, routing } = store;
+const t = createTranslator(content, locale);
+const href = (path: string) => localizeHref(path, locale, routing);
+const whatsapp = storeWhatsApp(store, Astro);
+const { email } = config.contact;
+---
+{page ? (
+  <Section scheme={scheme} style={style}>
+    {showBreadcrumbs && <Breadcrumbs items={[{ label: t("nav.home"), href: href(storefrontPath("home")) }, { label: page.title }]} />}
+    <div class:list={["text-page", showHelp && "text-page--aside"]}>
+      <article class="prose">
+        <h1>{page.title}</h1>
+        <div set:html={page.bodyHtml} />
+      </article>
+      {showHelp && (
+        <aside class="side-card">
+          <h2>{t("footer.help")}</h2>
+          <p>{t("contact.body")}</p>
+          {whatsapp && <a class="btn btn--sm btn--block" href={whatsapp.href} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={17} />{t("contact.whatsapp")}</a>}
+          {email && <a class="side-card__link" href={`mailto:${email}`}><Icon name="mail" size={16} />{email}</a>}
+          <a class="side-card__link" href={href(storefrontPath("contact"))}><Icon name="chevron-right" size={16} class="icon-directional" />{t("nav.contact")}</a>
+        </aside>
+      )}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.page" icon="edit" />
+) : null}

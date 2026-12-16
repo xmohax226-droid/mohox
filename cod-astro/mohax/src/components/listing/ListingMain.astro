@@ -1,0 +1,93 @@
+---
+/**
+ * A list of products — all of them, a category's or a collection's — a page
+ * at a time, under the listing's title, with the store's categories as chips
+ * to move between them.
+ */
+import { localizeHref, storefrontPath, type Category, type ProductList, type ProductSort } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import ProductCard from "@/components/ui/ProductCard.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import Pagination from "@/components/listing/Pagination.astro";
+import SortControl from "@/components/listing/SortControl.astro";
+import { createTranslator } from "@/lib/i18n";
+import { listingHref, pageCount } from "@/lib/listing-query";
+
+export interface ListingView {
+  kind: "catalog" | "category" | "collection";
+  title: string;
+  description: string | null;
+  products: ProductList[];
+  page: number;
+  hasNext: boolean;
+  /** How many products the whole listing holds. */
+  total: number;
+  sort: ProductSort | undefined;
+  /** The listing's own path, unprefixed: its pages and the active chip. */
+  path: string;
+  categories: Category[];
+  active: string | null;
+}
+
+interface Props {
+  view?: ListingView | null;
+  align?: "center" | "start";
+  columns?: number;
+  showBreadcrumbs?: boolean;
+  showDescription?: boolean;
+  showCount?: boolean;
+  showSort?: boolean;
+  showCategoryNav?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { view, align = "center", columns = 4, showBreadcrumbs = true, showDescription = true, showCount = true, showSort = true, showCategoryNav = true, scheme, style, blocks } = Astro.props;
+const { content, locale, routing } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const href = (path: string) => localizeHref(path, locale, routing);
+---
+{view ? (
+  <Section scheme={scheme} style={style}>
+    {showBreadcrumbs && (
+      <Breadcrumbs items={[{ label: t("nav.home"), href: href(storefrontPath("home")) }, ...(view.kind === "catalog" ? [] : [{ label: t("nav.shop"), href: href(storefrontPath("catalog")) }]), { label: view.title }]} />
+    )}
+    <header class:list={["listing-head", align === "start" && "listing-head--start"]}>
+      <h1>{view.title}</h1>
+      {showDescription && view.description && <p>{view.description}</p>}
+      {showCount && view.total > 0 && <span class="listing-head__count">{t("collection.count", { count: view.total })}</span>}
+    </header>
+
+    {showCategoryNav && view.categories.length > 0 && (
+      <nav class="chip-row" aria-label={t("a11y.categories")}>
+        <a class="chip" href={href(storefrontPath("catalog"))} aria-current={view.kind === "catalog" ? "page" : undefined}>{t("collection.all")}</a>
+        {view.categories.map((category) => (
+          <a class="chip" href={href(storefrontPath("category", { slug: category.slug }))} aria-current={view.active === category.slug ? "page" : undefined}>{category.name}</a>
+        ))}
+      </nav>
+    )}
+
+    {showSort && (view.products.length > 0 || view.sort) && <SortControl action={href(view.path)} sort={view.sort} />}
+
+    {view.products.length > 0 ? (
+      <div class="product-grid" style={`--columns:${columns}`}>
+        {view.products.map((product, index) => <ProductCard product={product} priority={index < 2} />)}
+      </div>
+    ) : (
+      <div class="empty-state">
+        <Icon name="bag" size={44} />
+        <h2>{t("collection.empty")}</h2>
+        <a class="btn" href={href(storefrontPath("catalog"))}>{t("common.continueShopping")}</a>
+      </div>
+    )}
+
+    <Pagination page={view.page} hasNext={view.hasNext} pages={pageCount(view.total)} href={(page) => listingHref(href(view.path), page, view.sort)} />
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.listing" icon="grid" />
+) : null}

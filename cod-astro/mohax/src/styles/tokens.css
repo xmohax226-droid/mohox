@@ -1,0 +1,675 @@
+﻿/*
+ * The design system â€” the one file that holds the brand.
+ *
+ * Change this file to make the theme yours: fonts, type, corners, shadows,
+ * motion and the colors nothing else decides. Every other stylesheet reads
+ * these tokens and never writes a brand value of its own (a test enforces it).
+ *
+ * Colors come in two layers:
+ *   1. The store's color schemes. Merchants pick them in Studio; the SDK's
+ *      `schemeClass(id)` puts `.wc-scheme` on an element and sets the seven
+ *      `--wc-color-*` roles. `.wc-scheme` below turns those roles into this
+ *      theme's color tokens, so a section recolors with its scheme. The
+ *      defaults merchants start from live in `src/theme/settings.ts`.
+ *   2. Fixed colors no scheme should change: status colors, photo overlays,
+ *      WhatsApp's own green.
+ */
+
+/* â”€â”€ Fonts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * Two families, self-hosted in public/fonts (licenses in public/fonts/OFL.txt):
+ * one for Arabic, one for Latin. Each covers only its script (unicode-range),
+ * so a page downloads the one its text uses, and mixed text â€” a French name
+ * on an Arabic page â€” takes each script from its own family. To change a
+ * font, replace its file, its rule here and its preload in
+ * src/layouts/StoreLayout.astro.
+ */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-arabic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("/fonts/ibm-plex-sans-arabic-latin-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("/fonts/spline-sans-mono-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Type */
+  --font-arabic: "IBM Plex Sans Arabic";
+  --font-latin: "IBM Plex Sans Arabic";
+  --font-mono: "Spline Sans Mono", monospace;
+  --font-body: var(--font-latin), var(--font-arabic), sans-serif;
+  --font-display: var(--font-body);
+  --font-quote: var(--font-body);
+  --body-size: 16.5px;
+  --body-leading: 1.65;
+  /* Weights every stylesheet names; a serif reads heavier, so its "heavy" is a semibold. */
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 700;
+  --heading-weight: 700;
+  --heading-tracking: -0.25px;
+  --display-weight: 700;
+  --display-tracking: -0.5px;
+
+  /* Buttons: pill shaped, as the brand's buttons are. */
+  --btn-radius: var(--r-pill);
+  --btn-weight: 600;
+  --btn-size: 13.5px;
+  --btn-case: uppercase;
+  --btn-tracking: 0.09em;
+  --btn-glow: none;
+
+  /* A saving: the badge on a card and the sticker on a product photo. */
+  --sticker-radius: var(--r-sm);
+  --sticker-shadow: none;
+  --sticker-rotate: 0deg;
+
+  /* Layout */
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 64px;
+
+  /* Corners â€” the `corners` setting picks one of three sets below. */
+  --r-xs: 1px;
+  --r-sm: 2px;
+  --r: 3px;
+  --r-lg: 4px;
+  --r-pill: 2px;
+  --r-round: 50%;
+
+  /* Motion â€” short and functional; turned off for people who ask for less. */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration: 0.2s;
+
+  /* Fixed colors */
+  --star: #f5a524;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --warm: #b45309;
+  --warm-ink: #ffffff;
+  --on-photo: #ffffff;
+  --on-photo-ink: #111113;
+  --swatch-edge: rgb(0 0 0 / 0.12);
+  --overlay: rgb(9 9 11 / 0.5);
+  --overlay-strong: rgb(9 9 11 / 0.82);
+  --whatsapp: #0f7d37;
+  --whatsapp-hover: #188a45;
+  --whatsapp-panel: #ffffff;
+  --whatsapp-panel-ink: #1f2937;
+  --whatsapp-panel-muted: #6b7280;
+  --whatsapp-panel-line: #e5e7eb;
+  --whatsapp-head: #075e54;
+  --whatsapp-head-ink: #ffffff;
+  --whatsapp-online: #86efac;
+  --whatsapp-bubble-in: #f3f4f6;
+  --whatsapp-bubble-out: #dcf8c6;
+}
+
+/* Arabic joins its letters: no letter-spacing, no capitals, and a taller line. */
+[dir="rtl"] {
+  --body-size: 16.5px;
+  --body-leading: 1.8;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 700;
+  --heading-weight: 700;
+  --heading-tracking: 0;
+  --display-weight: 700;
+  --display-tracking: 0;
+  --btn-size: 15px;
+  --btn-tracking: 0;
+}
+
+html[data-corners="round"] {
+  --r-pill: 999px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r: 16px;
+  --r-lg: 22px;
+}
+
+html[data-corners="square"] {
+  --r-xs: 0;
+  --r-sm: 0;
+  --r: 0;
+  --r-lg: 0;
+  --r-pill: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0s;
+    --motion-reveal: 0s;
+  }
+}
+
+/* â”€â”€ Scheme colors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * The fallbacks are the "light" scheme in src/theme/settings.ts, used where
+ * no scheme is set.
+ */
+:root,
+.wc-scheme {
+  --bg: var(--wc-color-background, #ffffff);
+  --ink: var(--wc-color-text, #262626);
+  --heading: var(--wc-color-heading, #000000);
+  --accent-text: color-mix(in oklab, var(--accent) 75%, var(--heading));
+  --accent: var(--wc-color-accent, #000000);
+  --btn: var(--wc-color-button, #000000);
+  --btn-ink: var(--wc-color-button-text, #ffffff);
+  --line: var(--wc-color-border, #e5e5e5);
+  --sale: var(--accent);
+  --sale-ink: var(--bg);
+  --muted: color-mix(in oklab, var(--ink) 64%, var(--bg));
+  --soft: color-mix(in oklab, var(--heading) 5%, var(--bg));
+  --softer: color-mix(in oklab, var(--heading) 2.5%, var(--bg));
+  --card: color-mix(in oklab, var(--bg) 35%, white);
+  --field: color-mix(in oklab, var(--bg) 20%, white);
+  --line-strong: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  --btn-hover: color-mix(in oklab, var(--btn) 88%, black);
+  /* Status words, readable on the scheme they sit on. */
+  --success-text: color-mix(in oklab, var(--success) 75%, var(--heading));
+  --danger-text: color-mix(in oklab, var(--danger) 75%, var(--heading));
+  --warm-text: color-mix(in oklab, var(--warm) 80%, var(--heading));
+  /* Depth: paper on paper â€” a hairline, almost no shadow. */
+  --shadow-sm: 0 0 0 1px color-mix(in oklab, var(--heading) 6%, transparent);
+  --shadow: 0 0 0 1px color-mix(in oklab, var(--heading) 7%, transparent), 0 12px 28px -24px color-mix(in oklab, var(--heading) 30%, transparent);
+  --shadow-lg: 0 30px 60px -36px color-mix(in oklab, var(--heading) 45%, transparent);
+  /* Text over photos stays readable whatever the photo. */
+  --photo-veil-light: color-mix(in oklab, black 10%, transparent);
+  --photo-veil: color-mix(in oklab, black 55%, transparent);
+  color: var(--ink);
+  /* Colour-dependent tokens: they read the scheme set on each section. */
+  --border-accordion: 1px solid var(--line);
+  --border-back-to-top: 1px solid var(--line);
+  --border-btn: 1.5px solid var(--btn);
+  --border-cart-drawer-foot: 1px solid var(--line);
+  --border-cart-drawer-head: 1px solid var(--line);
+  --border-cart-line: 1px solid var(--line);
+  --border-cart-summary-row-total: 1px dashed var(--line);
+  --border-checkout-totals: 1px dashed var(--line);
+  --border-chip: 1.5px solid var(--line);
+  --border-delivery-choice-option: 1.5px solid var(--line);
+  --border-delivery-choice-option-focus: 2px solid var(--accent);
+  --border-editor-placeholder: 2px dashed color-mix(in oklab, var(--accent) 45%, var(--bg));
+  --border-empty-state: 1.5px dashed var(--line);
+  --border-faq-item: 1px solid var(--line);
+  --border-footer-bottom: 1px solid var(--line);
+  --border-footer-social: 1px solid var(--line);
+  --border-locale-menu: 1px solid var(--line);
+  --border-mega: 1px solid var(--line);
+  --border-mobile-buy-bar: 1px solid var(--line);
+  --border-mobile-menu-foot: 1px solid var(--line);
+  --border-mobile-menu-head: 1px solid var(--line);
+  --border-mobile-menu-languages: 1.5px solid var(--line);
+  --border-mobile-nav: 1px solid var(--line);
+  --border-offer-tile: 1.5px solid var(--line);
+  --border-offer-tile-focus: 2px solid var(--accent);
+  --border-offer-tile-radio: 2px solid var(--line-strong);
+  --border-offer-tile-radio-chosen: 7px solid var(--accent);
+  --border-offer-unit: 1px dashed var(--line);
+  --border-option-value: 1.5px solid var(--line);
+  --border-order-panel: 1.5px solid color-mix(in oklab, var(--accent) 28%, var(--line));
+  --border-otp-box: 1.5px solid color-mix(in oklab, var(--whatsapp) 45%, var(--line));
+  --border-page-focus: 2px solid var(--accent);
+  --border-product-facts: 1px dashed var(--line);
+  --border-frame-row: 1px solid var(--line);
+  --border-prose: 4px solid var(--accent);
+  --border-prose-line: 1px solid var(--line);
+  --border-prose-before: 1.5px solid var(--line-strong);
+  --border-review-card: 1px solid var(--line);
+  --border-review-product: 1.5px solid var(--line);
+  --border-select: 1.5px solid var(--line);
+  --border-stepper: 1.5px solid var(--line);
+  --border-textarea: 1.5px solid var(--line);
+  --border-thanks-number: 1.5px dashed color-mix(in oklab, var(--accent) 45%, var(--line));
+  --border-track-dot: 2px solid var(--line-strong);
+  --border-upload-button: 1.5px dashed var(--line-strong);
+  --border-voice-note-track-focus: 2px solid var(--accent);
+  --shadow-delivery-choice-option-checked: inset 0 0 0 1px var(--accent);
+  --shadow-is-chosen: inset 0 0 0 1px var(--accent), 0 14px 30px -24px var(--accent);
+  --shadow-keyframes-wa-attention-0pct: var(--shadow-lg), 0 0 0 0 color-mix(in oklab, var(--whatsapp) 45%, transparent);
+  --shadow-keyframes-wa-attention-70pct: var(--shadow-lg), 0 0 0 16px color-mix(in oklab, var(--whatsapp) 0%, transparent);
+  --shadow-option-value: inset 0 0 0 1px var(--accent);
+  --shadow-textarea-focus: 0 0 0 4px color-mix(in oklab, var(--accent) 14%, transparent);
+  --shadow-track-dot: 0 0 0 5px color-mix(in oklab, var(--accent) 18%, transparent);
+  --shadow-voice-note-play: 0 8px 18px -10px var(--btn);
+  --surface-btn-white-hover: color-mix(in oklab, var(--on-photo) 88%, var(--accent));
+  --surface-cart-line-remove-hover: color-mix(in oklab, var(--danger) 10%, var(--bg));
+  --surface-cod-chip: color-mix(in oklab, var(--success) 12%, var(--bg));
+  --surface-collection-card-body: color-mix(in oklab, var(--card) 92%, transparent);
+  --surface-footer-pay: color-mix(in oklab, var(--accent) 16%, transparent);
+  --surface-gallery-arrow: color-mix(in oklab, var(--card) 88%, transparent);
+  --surface-hero-arrow: color-mix(in oklab, var(--card) 80%, transparent);
+  --surface-hero-dot-before: color-mix(in oklab, var(--heading) 30%, transparent);
+  --surface-hero-media-after: linear-gradient(90deg, color-mix(in oklab, var(--bg) 88%, transparent) 0%, color-mix(in oklab, var(--bg) 55%, transparent) 38%, transparent 70%);
+  --surface-hero-media-after-rtl: linear-gradient(270deg, color-mix(in oklab, var(--bg) 88%, transparent) 0%, color-mix(in oklab, var(--bg) 55%, transparent) 38%, transparent 70%);
+  --surface-hero-media-after-narrow: linear-gradient(0deg, color-mix(in oklab, var(--bg) 96%, transparent) 0%, color-mix(in oklab, var(--bg) 80%, transparent) 36%, transparent 70%);
+  --surface-image-banner-photo-after: linear-gradient(180deg, var(--photo-veil-light), var(--photo-veil));
+  --surface-mobile-buy-bar: color-mix(in oklab, var(--card) 94%, transparent);
+  --surface-notice-error: color-mix(in oklab, var(--danger) 10%, var(--bg));
+  --surface-notice-warn: color-mix(in oklab, var(--warm) 14%, var(--bg));
+  --surface-offer-tile-save: color-mix(in oklab, var(--success) 12%, var(--bg));
+  --surface-otp-box: color-mix(in oklab, var(--whatsapp) 6%, var(--bg));
+  --surface-review-form-done-icon: color-mix(in oklab, var(--success) 12%, var(--bg));
+  --surface-save-badge: color-mix(in oklab, var(--danger) 12%, var(--bg));
+  --surface-site-header: color-mix(in oklab, var(--bg) 92%, transparent);
+  --surface-stock-line: color-mix(in oklab, var(--success) 10%, var(--bg));
+  --surface-stock-line-low: color-mix(in oklab, var(--warm) 18%, var(--bg));
+  --surface-stock-line-out: color-mix(in oklab, var(--danger) 10%, var(--bg));
+  --surface-thanks-icon: color-mix(in oklab, var(--success) 13%, var(--bg));
+  --surface-track-refusal: color-mix(in oklab, var(--danger) 9%, var(--bg));
+  --surface-track-stage-ended: color-mix(in oklab, var(--warm) 14%, var(--bg));
+  --surface-voice-note-bars: color-mix(in oklab, var(--accent) 28%, var(--bg));
+}
+
+/*
+ * A card or a field is lifted off its scheme's background: towards white on a
+ * light scheme, only a little lighter on a dark one, so a form or a card in a
+ * dark scheme keeps its text readable. The clamp is 1 on a light background,
+ * 0 on a dark one.
+ */
+@supports (color: oklch(from red l c h)) {
+  :root,
+  .wc-scheme {
+    --card: oklch(from var(--bg) calc(l + (1 - l) * 0.65 * clamp(0, (l - 0.6) * 1000, 1) + 0.06 * (1 - clamp(0, (l - 0.6) * 1000, 1))) c h);
+    --field: oklch(from var(--bg) calc(l + (1 - l) * 0.8 * clamp(0, (l - 0.6) * 1000, 1) + 0.1 * (1 - clamp(0, (l - 0.6) * 1000, 1))) c h);
+  }
+}
+
+/* â”€â”€ Design values of the stylesheets, one token per place â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * Each name says where a value is used: its category, its role (the class)
+ * and its media context. Layout geometry (gap, padding, margin, sizes,
+ * insets, grid) stays in the stylesheets. */
+:root {
+  /* Type sizes */
+  --text-eyebrow: 13px;
+  --text-section-head: clamp(28px, 3.4vw, 44px);
+  --text-section-head-text: clamp(15px, 1.3vw, 17px);
+  --text-btn-lg: calc(var(--btn-size) + 1px);
+  --text-btn-sm: calc(var(--btn-size) - 1.5px);
+  --text-cart-badge: 11px;
+  --text-field-label: 14px;
+  --text-field-hint: 13px;
+  --text-field-error: 13px;
+  --text-textarea: 16px;
+  --text-select: 15px;
+  --text-notice: 14px;
+  --text-chip: 14px;
+  --text-rating-line: 14px;
+  --text-verified: 12.5px;
+  --text-price-from: 0.8em;
+  --text-price-compare: 0.86em;
+  --text-price-lg: clamp(24px, 3vw, 30px);
+  --text-badge: 12.5px;
+  --text-empty-state: clamp(20px, 2.4vw, 26px);
+  --text-service-page-big: clamp(80px, 14vw, 150px);
+  --text-breadcrumbs: 13.5px;
+  --text-pagination-page: 14px;
+  --text-prose: 16px;
+  --text-prose-h2: 1.45em;
+  --text-prose-h3: 1.25em;
+  --text-prose-h4: 1.08em;
+  --text-prose-caption: 0.86em;
+  --text-prose-code: 0.9em;
+  --text-prose-table: 0.94em;
+  --text-editor-placeholder: 14.5px;
+  --text-order-panel-title: clamp(19px, 2.2vw, 23px);
+  --text-cod-chip: 13px;
+  --text-delivery-choice-label: 14px;
+  --text-delivery-choice-fee: 13px;
+  --text-coupon-toggle: 14.5px;
+  --text-coupon-note: 13.5px;
+  --text-checkout-line-qty: 12px;
+  --text-checkout-line-title: 14.5px;
+  --text-checkout-line-variant: 13px;
+  --text-checkout-totals: 14.5px;
+  --text-row: 12.5px;
+  --text-row-total: 18px;
+  --text-order-submit: 18px;
+  --text-assure: 12.5px;
+  --text-order-note: 13px;
+  --text-otp-status: 14px;
+  --text-otp-code: 22px;
+  --text-mobile-buy-bar-price: 11.5px;
+  --text-mobile-buy-bar-total: 19px;
+  --text-cart-summary: 14.5px;
+  --text-cart-summary-row: 12.5px;
+  --text-cart-summary-row-total: 18px;
+  --text-cart-trust: 13.5px;
+  --text-free-ship: 14px;
+  --text-cart-line-variant: 13px;
+  --text-cart-line-blocked: 13px;
+  --text-cart-drawer-head: 21px;
+  --text-cart-drawer-count: 0.6em;
+  --text-checkout-head: clamp(28px, 3.6vw, 40px);
+  --text-thanks: clamp(30px, 4.4vw, 44px);
+  --text-thanks-number: clamp(19px, 5.4vw, 26px);
+  --text-thanks-details: 12.5px;
+  --text-track-placed: 14px;
+  --text-track-refusal: 14.5px;
+  --text-track-stage: clamp(20px, 2.4vw, 26px);
+  --text-track-step: 14.5px;
+  --text-track-step-wide: 13.5px;
+  --text-track-lines: 16px;
+  --text-product-title: clamp(26px, 3.4vw, 40px);
+  --text-save-badge: 13.5px;
+  --text-stock-line: 14px;
+  --text-trust-row-item: 13px;
+  --text-product-facts: 14.5px;
+  --text-gallery-sticker: 17px;
+  --text-gallery-count: 13px;
+  --text-variant-label: 14.5px;
+  --text-option-value: 14.5px;
+  --text-option-value-sm: 13.5px;
+  --text-offer-tile-qty: 18px;
+  --text-offer-tile-detail: 13px;
+  --text-offer-tile-save: 12.5px;
+  --text-offer-tile-price: 17px;
+  --text-offer-tile-compare: 13px;
+  --text-offer-tile-ribbon: 12px;
+  --text-offer-unit-label: 13.5px;
+  --text-landing-product-name: clamp(24px, 6vw, 34px);
+  --text-countdown-title: clamp(18px, 4.6vw, 22px);
+  --text-countdown-part: clamp(24px, 7vw, 32px);
+  --text-countdown-part-unit: 12px;
+  --text-steps-number: 13px;
+  --text-steps-title: 17px;
+  --text-steps-text: 14px;
+  --text-reviews-summary: clamp(26px, 3.2vw, 38px);
+  --text-reviews-summary-score: 32px;
+  --text-review-card-date: 12.5px;
+  --text-review-card-body: 15px;
+  --text-voice-note-error: 13px;
+  --text-voice-note-time: 13px;
+  --text-review-dialog-head: 22px;
+  --text-review-form-lead: 14.5px;
+  --text-upload-item: 12px;
+  --text-upload-button: 14px;
+  --text-hero-title: clamp(42px, 6.4vw, 84px);
+  --text-frame-hero: clamp(32px, 4.5vw, 56px);
+  --leading-frame-hero: 1.21;
+  --text-hero-subtitle: clamp(16px, 1.5vw, 19px);
+  --text-collection-card-title: clamp(16px, 1.6vw, 20px);
+  --text-collection-card-count: 13px;
+  --text-collection-card-title-large: clamp(20px, 2vw, 26px);
+  --text-collection-card-cta: 14px;
+  --text-image-banner: clamp(30px, 4.4vw, 56px);
+  --text-image-banner-text: clamp(15px, 1.4vw, 18px);
+  --text-product-card-title: 15px;
+  --text-price: 16px;
+  --text-product-info-title: clamp(24px, 3vw, 34px);
+  --text-testimonial-before: 90px;
+  --text-testimonial-quote: 16px;
+  --text-testimonial-avatar: 19px;
+  --text-testimonial-date: 13px;
+  --text-testimonial-product: 14px;
+  --text-listing-head: clamp(30px, 4vw, 48px);
+  --text-listing-head-count: 13px;
+  --text-listing-sort: 14px;
+  --text-prose-h1: clamp(30px, 4vw, 44px);
+  --text-side-card: 20px;
+  --text-side-card-text: 14.5px;
+  --text-side-card-link: 14.5px;
+  --text-contact-card: 17px;
+  --text-contact-help: 20px;
+  --text-topbar: 13px;
+  --text-locale-trigger: 13px;
+  --text-locale-menu: 14px;
+  --text-brand-text: min(calc(var(--logo-h, 42px) * 0.5), 26px);
+  --text-brand-text-wide: calc(var(--logo-h, 42px) * 0.6);
+  --text-brand-text-narrow: 17px;
+  --text-nav-summary: 15px;
+  --text-mega-list: 14.5px;
+  --text-mobile-nav: 18px;
+  --text-mobile-menu-languages: 14px;
+  --text-search-dialog-head: 20px;
+  --text-site-footer: 14.5px;
+  --text-footer-brand: 28px;
+  --text-footer-col: 15px;
+  --text-footer-bottom: 13px;
+  --text-toast-inner: 14px;
+  --text-whatsapp-float: 14.5px;
+  --text-wa-caption: 12.5px;
+  --text-wa-bubble: 14px;
+
+  /* Line heights */
+  --leading-h4: 1.15;
+  --leading-rtl: 1.35;
+  --leading-btn: 1.2;
+  --leading-cart-badge: 19px;
+  --leading-prose: 1.75;
+  --leading-prose-heading: 1.3;
+  --leading-delivery-choice-label: 1.3;
+  --leading-checkout-line-qty: 22px;
+  --leading-checkout-line-title: 1.35;
+  --leading-assure: 1.3;
+  --leading-mobile-buy-bar-price: 1.2;
+  --leading-cart-line-title: 1.35;
+  --leading-trust-row-item: 1.35;
+  --leading-offer-tile-name: 1.35;
+  --leading-landing-product-name: 1.2;
+  --leading-countdown-part: 1.1;
+  --leading-steps-text: 1.5;
+  --leading-hero-title: 0.98;
+  --leading-hero-title-rtl: 1.25;
+  --leading-collection-card-title: 1.2;
+  --leading-product-card-title: 1.4;
+  --leading-testimonial-quote: 1.65;
+  --leading-wa-bubble: 1.55;
+
+  /* Letter-spacing */
+  --tracking-eyebrow: 0.04em;
+  --tracking-otp-code: 0.4em;
+  --tracking-thanks-number: 0.04em;
+  --tracking-locale-trigger: 0.04em;
+
+  /* Motion: transitions, animations and transforms */
+  --motion-page-before-after-reduced: 0.01ms;
+  --motion-icon-directional: scaleX(-1);
+  --motion-skip-link: translateY(-150%);
+  --motion-icon-directional-hover: translateX(4px);
+  --motion-icon-directional-hover-rtl: scaleX(-1) translateX(4px);
+  --motion-btn-active: scale(0.98);
+  --motion-accordion-last: rotate(180deg);
+  --motion-mobile-buy-bar: translateY(110%);
+  --motion-mobile-buy-bar-transition: transform 0.3s var(--ease);
+  --motion-free-ship-bar: width 0.4s var(--ease);
+  --motion-cart-drawer: visibility 0s 0.35s;
+  --motion-cart-drawer-scrim: opacity 0.35s var(--ease);
+  --motion-cart-drawer-panel: translateX(100%);
+  --motion-cart-drawer-panel-transition: transform 0.35s var(--ease);
+  --motion-cart-drawer-panel-rtl: translateX(-100%);
+  --motion-review-card-photo-hover: scale(1.04);
+  --motion-voice-note-play-active: scale(0.94);
+  --motion-voice-note-spinner: voice-spin 0.8s linear infinite;
+  --motion-keyframes-voice-spin-to: rotate(1turn);
+  --motion-voice-note-spinner-reduced: 2.4s;
+  --motion-voice-note-bars: background-color 0.15s linear;
+  --motion-star-input-hover: scale(1.1);
+  --motion-upload-item-bar: inline-size 0.2s linear;
+  --motion-rec-dot: pulse 1s ease-in-out infinite;
+  --motion-hero-slide: opacity 0.8s var(--ease), visibility 0.8s;
+  --motion-hero-dot-before: width 0.3s var(--ease), background-color 0.3s var(--ease);
+  --motion-collection-card-media: transform 0.7s var(--ease);
+  --motion-reveal: 0s;
+  --motion-reveal-shift: none;
+  --motion-reveal-transition: opacity var(--motion-reveal) var(--ease), transform var(--motion-reveal) var(--ease);
+  --opacity-reveal-hidden: 0;
+  --motion-collection-card-media-hover: scale(1.05);
+  --motion-product-card-media: transform 0.6s var(--ease);
+  --motion-product-card-media-hover: scale(1.045);
+  --motion-contact-card-hover: translateY(-3px);
+  --motion-site-header: background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+  --motion-keyframes-pop-in-from: translateY(6px);
+  --motion-mobile-menu: visibility 0s 0.35s;
+  --motion-mobile-menu-scrim: opacity 0.35s var(--ease);
+  --motion-mobile-menu-panel: translateX(-100%);
+  --motion-mobile-menu-panel-transition: transform 0.35s var(--ease);
+  --motion-mobile-menu-panel-rtl: translateX(100%);
+  --motion-mobile-nav: rotate(180deg);
+  --motion-back-to-top: translateY(12px);
+  --motion-toast-inner: translateY(-10px);
+  --motion-whatsapp-float-hover: translateY(-2px);
+  --motion-whatsapp-float: transform var(--duration) var(--ease), background-color var(--duration) var(--ease), opacity var(--duration) var(--ease), visibility 0.2s;
+  --motion-whatsapp-float-hidden: translateY(12px);
+  --motion-whatsapp-float-attention: wa-attention 2.4s ease-out 2;
+
+  /* Opacity */
+  --opacity-btn-disabled: 0.5;
+  --opacity-select-disabled: 0.6;
+  --opacity-cart-line: 0.7;
+  --opacity-gallery-thumb: 0.7;
+  --opacity-option-value-disabled: 0.4;
+  --opacity-review-product-disabled: 0.55;
+  --opacity-keyframes-pulse-50pct: 0.4;
+  --opacity-image-banner: 0.92;
+  --opacity-topbar-social: 0.85;
+  --opacity-ticker-arrow: 0.75;
+
+  /* Shapes */
+  --shape-collection-card-media: 0.94;
+  --shape-frame-stage: 3 / 4;
+  --shape-product-card-media: 4 / 5;
+
+  /* Borders and outlines */
+  --border-page-focus-offset: 2px;
+  --border-delivery-choice-focus-offset: 2px;
+  --border-gallery-thumb: 2px solid transparent;
+  --border-offer-tile-focus-offset: 2px;
+  --border-voice-note-spinner: 2px solid currentColor;
+  --border-voice-note-track-focus-offset: 4px;
+  --border-locale-trigger-focus: 2px solid currentColor;
+  --border-locale-trigger-focus-offset: 2px;
+  --border-site-header: 1px solid transparent;
+  --border-wa-card: 1px solid var(--whatsapp-panel-line);
+
+  /* Surfaces: colour mixes and backgrounds */
+  --surface-prose: color-mix(in oklab, var(--warm) 38%, transparent);
+  --surface-topbar-social-hover: color-mix(in oklab, currentColor 14%, transparent);
+  --surface-locale-trigger-hover: color-mix(in oklab, currentColor 14%, transparent);
+
+  /* Shadows */
+  --shadow-mobile-buy-bar: 0 -14px 30px -24px var(--overlay);
+  --shadow-option-value-swatch: inset 0 0 0 1px var(--swatch-edge);
+  --shadow-offer-tile-ribbon: 0 6px 14px -6px var(--warm);
+  --shadow-wa-card: 0 30px 70px -30px var(--overlay);
+
+  /* Corner radii */
+  --radius-order-panel: calc(var(--r-lg) + 4px);
+  --radius-thanks-card: calc(var(--r-lg) + 8px);
+  --radius-track-card: calc(var(--r-lg) + 8px);
+  --radius-product-detail-featured: calc(var(--r-lg) + 8px);
+
+  /* Filters */
+  --filter-mobile-buy-bar: blur(14px);
+  --filter-gallery-count: blur(6px);
+  --filter-collection-card-body: blur(8px);
+  --filter-site-header: saturate(1.6) blur(14px);
+  --filter-search-dialog: blur(3px);
+}
+
+/* â”€â”€ Timings the scripts read â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * Scripts read these with `motionMs` and `motionValue` (src/lib/motion.ts), so
+ * a timing changes here and nowhere else.
+ */
+:root {
+  --motion-hero-interval: 6.5s;
+  --motion-ticker-interval: 5s;
+  --motion-menu-close-delay: 160ms;
+  --motion-toast-visible: 3.8s;
+  --motion-drawer-focus-delay: 40ms;
+  --motion-frame-focus-delay: 300ms;
+}
+
+/* â”€â”€ Custom frame surfaces (the customize page) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ * The literal neutrals of the frame, its inner backgrounds and the text
+ * effects live here and nowhere else, beside the fixed colors above.
+ */
+.frame-outer-black {
+  background-color: transparent;
+  border: 16px solid #0f0f0f;
+  box-shadow: 0 24px 48px -12px rgb(15 15 15 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+@media (min-width: 700px) {
+  .frame-outer-black {
+    border-width: 20px;
+  }
+}
+.frame-outer-white {
+  background-color: #ffffff;
+  box-shadow: 0 24px 48px -12px rgb(15 15 15 / 0.14), inset 0 0 0 1px #e3e2e2;
+}
+.frame-inner-bevel {
+  box-shadow: inset 0 2px 6px rgb(15 15 15 / 0.12);
+}
+
+
+/* Editor fonts (customizer text styles), embedded so the theme ships two self-hosted families only. */
+

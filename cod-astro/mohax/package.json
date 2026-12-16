@@ -1,0 +1,53 @@
+{
+  "name": "mohax",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:vercel": "node scripts/wocart/build-vercel.mjs",
+    "preview": "astro build && wrangler dev",
+    "check": "astro check",
+    "test": "vitest run",
+    "store:setup": "node scripts/wocart/store.mjs setup",
+    "store:start": "node scripts/wocart/store.mjs start",
+    "store:stop": "node scripts/wocart/store.mjs stop",
+    "store:status": "node scripts/wocart/store.mjs status",
+    "store:catalog": "node scripts/wocart/catalog.mjs",
+    "store:photos": "node scripts/wocart/photos.mjs",
+    "design:capture": "node scripts/wocart/capture.mjs",
+    "design:compare": "node scripts/wocart/compare.mjs",
+    "theme:qa": "node scripts/wocart/qa.mjs",
+    "theme:verify": "node scripts/wocart/verify.mjs",
+    "theme:next": "node scripts/wocart/next.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.3.1",
+    "@astrojs/vercel": "^11.0.16",
+    "@wocart/storefront": "4.9.1",
+    "@wocart/theme": "4.5.0",
+    "astro": "^7.4.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.20.5",
+    "playwright": "^1.65.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.5",
+    "wrangler": "^4.125.0"
+  },
+  "overrides": {
+    "vite": "^8.2.2",
+    "@cloudflare/vite-plugin": "1.53.1"
+  },
+  "wocart": {
+    "template": "default",
+    "generator": "0.14.1",
+    "platform": ">=9.0.0"
+  }
+}

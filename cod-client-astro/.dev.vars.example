@@ -1,0 +1,22 @@
+# CodFlow dashboard (Astro) — local development secrets
+# Copy this file to .dev.vars and fill in your values.
+# (.dev.vars is gitignored — your real values never get committed.)
+
+# ── Required for local dev ────────────────────────────────────────────────────
+
+# Sign-in runs on cod-server; the dashboard forwards it there, signed with
+# AUTH_FORWARD_SECRET. Set the SAME value in cod-server's .dev.vars.
+# Generate with:  openssl rand -hex 32
+# AUTH_FORWARD_SECRET=
+# COD_SERVER_URL=http://localhost:8787
+
+# In production the secret is set with `wrangler secret put`, never in code.
+
+# ── Build-time client value (not a secret) ────────────────────────────────────
+
+# The cod-server origin the browser bundle calls. It lives here rather than in
+# .env because the Cloudflare adapter pushes .dev.vars into process.env, and
+# Astro reads env with an empty prefix — so this outranks .env and even an
+# inline variable. Production takes its value from wrangler.toml [vars], and
+# `npm run deploy` parks this file for the build so it cannot leak into it.
+# PUBLIC_API_URL=http://localhost:8787

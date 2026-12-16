@@ -1,0 +1,46 @@
+---
+/**
+ * The landing page's order form: the product's options and offers, then the
+ * cash-on-delivery form. Every landing page has exactly one. The order names
+ * the page, so the merchant sees which ad sold. On a phone, a bar keeps the
+ * price and the way to the form in reach while the form is out of view.
+ */
+import type { LandingPage } from "@wocart/storefront";
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import BuyBox from "@/components/product/BuyBox.astro";
+import MobileBuyBar from "@/components/product/MobileBuyBar.astro";
+import OrderForm from "@/components/checkout/OrderForm.astro";
+import { browserProduct } from "@/lib/products";
+
+interface Props {
+  landing?: LandingPage | null;
+  title?: string;
+  showAssurances?: boolean;
+  mobileBar?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { landing, title, showAssurances = true, mobileBar = true, scheme, style } = Astro.props;
+const { locale, routing } = Astro.locals.store;
+const product = landing?.product ?? null;
+const data = product ? JSON.stringify(browserProduct(product)).replace(/</g, "\\u003c") : "";
+---
+{landing && product && (
+  <Section scheme={scheme} style={style}>
+    <div class="landing__order" data-product data-product-form data-view-content="true">
+      <script type="application/json" data-product-data set:html={data}></script>
+      <div class="product-order">
+        <BuyBox product={product} href={localizeHref(storefrontPath("product", { handle: product.handle }), locale, routing)} />
+        <OrderForm mode="direct" product={product} outcome={Astro.locals.placeOrderOutcome} landingPageSlug={landing.slug} addToCart={false} showAssurances={showAssurances} title={title} />
+      </div>
+      {mobileBar && <MobileBuyBar product={product} />}
+    </div>
+  </Section>
+)}
+
+<script>
+  import "@/scripts/product";
+</script>

@@ -1,0 +1,33 @@
+---
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+import { localizeHref, readThankYou } from "@wocart/storefront";
+import { conversionTag } from "@wocart/storefront/astro";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+// Only the order's number, total and id travel in the URL — never the shopper's details.
+const { orderNumber, orderId, total } = readThankYou(Astro.url);
+if (!orderNumber) return Astro.redirect(localizeHref("/", store.locale, store.routing));
+
+// The order's pixel and its sale, as the server decided them; when the lookup fails, no pixel loads.
+const [tracking, saved] = await Promise.all([orderId ? store.client.orders.tracking(orderId) : null, store.client.pageData.get("thank-you")]);
+---
+<StoreLayout
+  title={t("thankYou.title")}
+  description={t("thankYou.subtitle")}
+  noindex
+  pageType="thankYou"
+  whatsappOrder={orderNumber}
+  tracking={{ order: tracking }}
+>
+  <div data-clear-cart hidden></div>
+  <Sections surface="thank-you" document={saved} params={{ orderNumber, total: total === null ? "" : String(total) }} reads={createReadCache()} />
+  <Fragment set:html={conversionTag(tracking, total)} />
+  {orderId && <div data-checkout-converted data-order-id={orderId} data-order-number={orderNumber} hidden></div>}
+  <script>
+    import "@/scripts/thank-you";
+  </script>
+</StoreLayout>

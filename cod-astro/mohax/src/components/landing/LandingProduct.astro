@@ -1,0 +1,41 @@
+---
+/**
+ * The product a landing page sells, in a line: its name, its price (and the
+ * price before the offer), its stars when shoppers rated it, and how it is
+ * paid. For a page whose images do not already say it.
+ */
+import type { LandingPage } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import Price from "@/components/ui/Price.astro";
+import Rating from "@/components/ui/Rating.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  landing?: LandingPage | null;
+  showRating?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { landing, showRating = true, scheme, style } = Astro.props;
+const { content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const product = landing?.product ?? null;
+const view = product ? getProductView(product) : null;
+const stats = product?.reviewStats;
+---
+{product && view && (
+  <Section scheme={scheme} style={style} class="landing-product">
+    <div class="landing-product__inner">
+      <h1 class="landing-product__name">{product.name}</h1>
+      <Price price={view.basePrice} compareAt={view.comparePrice} size="lg" />
+      <div class="landing-product__meta">
+        {showRating && stats && stats.reviewCount > 0 && <Rating rating={stats.avgRating} count={stats.reviewCount} />}
+        <span class="cod-chip"><Icon name="cash" size={16} />{t("checkout.payment")}</span>
+      </div>
+    </div>
+  </Section>
+)}

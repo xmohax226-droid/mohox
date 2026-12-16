@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CodFlow dashboard (Astro) — wrangler config template.
+# Copy to wrangler.toml and fill in your addresses:
+#   cp wrangler.toml.example wrangler.toml
+# (wrangler.toml is gitignored.)
+#
+# The dashboard is static-first: pages are prerendered assets served from
+# [assets]; the Worker runs only for /api/auth/*, /mcp/oauth/login and the
+# reset link, and only to forward sign-in to cod-server, where it runs on the
+# store's database. The dashboard binds no database and no KV namespace.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name = "codflow-dashboard"
+# Optional — omit to use the account you logged in with (`wrangler whoami`).
+# account_id = "your-cloudflare-account-id"
+compatibility_date = "2026-08-25"
+compatibility_flags = [
+  "nodejs_compat",
+  # Astro runtime-detection trap: without this, process v2 makes Astro think
+  # it is Node and serve "[object Object]" responses.
+  "disable_nodejs_process_v2",
+]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = [
+  "/api/auth/*",
+  "/mcp/oauth/login",
+  # Email-link landing: /reset-password/<token> is an SSR redirect to the
+  # prerendered form page — it must reach the Worker, not the SPA fallback.
+  "/reset-password/*",
+]
+
+[vars]
+# Your deployed cod-server origin: the browser calls the API there.
+PUBLIC_API_URL = "https://api.example.com"
+# The same origin, read at run time: where sign-in is forwarded.
+COD_SERVER_URL = "https://api.example.com"
+
+[observability]
+enabled = true
+
+[dev]
+port = 8788
+
+# ── Secrets (never in this file) ─────────────────────────────────────────────
+# wrangler secret put AUTH_FORWARD_SECRET   # must MATCH cod-server's
+#
+# BETTER_AUTH_SECRET and MCP_LOGIN_TICKET_SECRET belong to cod-server now.
+# Local development: copy .dev.vars.example → .dev.vars and set it there.
+#
+# PUBLIC_API_URL above is the value the production browser bundle is built with.
+# Local development overrides it from .dev.vars, which outranks every .env file
+# because the Cloudflare adapter pushes it into process.env and Astro reads env
+# with an empty prefix. Do not also set it in .env — it would be ignored there.
+# `npm run deploy` parks .dev.vars for the build and refuses to upload a bundle
+# that still contains a loopback URL.

@@ -1,0 +1,30 @@
+---
+import type { ProductList } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import ProductCard from "@/components/ui/ProductCard.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+
+interface Props {
+  products?: ProductList[];
+  title?: string;
+  columns?: number;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { products = [], title, columns = 4, scheme, style, blocks } = Astro.props;
+---
+{products.length > 0 ? (
+  <Section scheme={scheme} style={style}>
+    <SectionHeading title={title} align="start" />
+    <div class="product-grid product-grid--carousel" style={`--columns:${columns}`}>
+      {products.map((product) => <ProductCard product={product} />)}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.products" icon="bag" />
+) : null}

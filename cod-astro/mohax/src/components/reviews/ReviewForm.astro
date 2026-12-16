@@ -1,0 +1,113 @@
+---
+/**
+ * Writing a review, in a dialog. Step one proves the purchase — the order
+ * number and the phone it was placed with, for a delivered order. Step two
+ * rates, writes or records a voice note, and adds photos, each sent the
+ * moment it is added. Who may review, the limits and what is kept are the
+ * server's rules; this form only shows them.
+ */
+import { REVIEW_TEXT_LIMITS } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+import { REVIEW_FORM_COPY, browserCopy } from "@/lib/browser-copy";
+import { ORDER_EXAMPLE } from "@/lib/order-outcome";
+
+interface Props {
+  productId: string;
+}
+
+const { productId } = Astro.props;
+const { content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const copy = browserCopy(content, REVIEW_FORM_COPY);
+/** What an order number looks like, the same in every language. */
+---
+<dialog class="review-dialog" data-review-dialog aria-labelledby="review-dialog-title">
+  <div class="review-dialog__head">
+    <h2 id="review-dialog-title">{t("reviews.write")}</h2>
+    <button class="icon-btn" type="button" data-review-close aria-label={t("common.close")}><Icon name="close" size={22} /></button>
+  </div>
+
+  <div class="review-form" data-review-form data-product-id={productId} data-copy={JSON.stringify(copy)}>
+    <p class="notice notice--error" role="alert" data-review-error hidden></p>
+
+    <form class="review-form__step" data-review-find novalidate>
+      <p class="review-form__lead">{t("reviews.findLead")}</p>
+      <div class="field">
+        <label class="field-label" for="review-order">{t("reviews.orderNumber")}</label>
+        <input class="input" id="review-order" name="orderNumber" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder={ORDER_EXAMPLE} required />
+      </div>
+      <div class="field">
+        <label class="field-label" for="review-phone">{t("checkout.phone")}</label>
+        <input class="input" id="review-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required />
+      </div>
+      <button class="btn btn--block" type="submit" data-review-find-button>{t("reviews.findOrder")}</button>
+    </form>
+
+    <form class="review-form__step" data-review-write hidden novalidate>
+      <p class="review-form__order"><Icon name="check-circle" size={16} /><span data-review-order></span> <button class="btn btn--link" type="button" data-review-change>{t("reviews.changeOrder")}</button></p>
+
+      <fieldset class="review-form__products" data-review-products hidden>
+        <legend class="field-label">{t("reviews.whichProduct")}</legend>
+        <div data-review-product-list></div>
+        <template data-review-product-template>
+          <label class="review-product"><input type="radio" name="productId" /><span data-name></span><small data-done hidden>{t("reviews.alreadyReviewed")}</small></label>
+        </template>
+      </fieldset>
+
+      <fieldset class="review-form__rating">
+        <legend class="field-label">{t("reviews.yourRating")}</legend>
+        <div class="star-input" role="radiogroup" aria-label={t("reviews.yourRating")} data-review-stars>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button type="button" role="radio" aria-checked="false" data-star={n} aria-label={t("a11y.rating", { rating: String(n) })}><Icon name="star" size={30} /></button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="review-title">{t("reviews.title")} <span class="muted">({t("common.optional")})</span></label>
+        <input class="input" id="review-title" name="title" maxlength={REVIEW_TEXT_LIMITS.titleMax} />
+      </div>
+      <div class="field">
+        <label class="field-label" for="review-body">{t("reviews.body")}</label>
+        <textarea class="textarea" id="review-body" name="body" rows="4" maxlength={REVIEW_TEXT_LIMITS.bodyMax}></textarea>
+        <small class="field-hint" data-review-body-hint hidden>{t("reviews.voiceInstead")}</small>
+      </div>
+
+      <div class="review-form__media" data-review-photos-block hidden>
+        <span class="field-label">{t("reviews.photos")} <small class="muted" data-review-photos-limit></small></span>
+        <ul class="upload-list" data-review-photo-list></ul>
+        <label class="upload-button"><Icon name="camera" size={18} />{t("reviews.addPhotos")}<input class="sr-only" type="file" accept="image/*" multiple data-review-photo-file /></label>
+      </div>
+
+      <div class="review-form__media" data-review-voice-block hidden>
+        <span class="field-label">{t("reviews.voice")} <small class="muted" data-review-voice-limit></small></span>
+        <ul class="upload-list" data-review-voice-list></ul>
+        <div class="cluster">
+          <button class="upload-button" type="button" data-review-record hidden><Icon name="mic" size={18} />{t("reviews.record")}</button>
+          <button class="upload-button upload-button--live" type="button" data-review-stop hidden><span class="rec-dot" aria-hidden="true"></span>{t("reviews.stop")} <time data-review-timer dir="ltr">0:00</time></button>
+          <label class="upload-button"><Icon name="paperclip" size={18} />{t("reviews.sendAudio")}<input class="sr-only" type="file" accept="audio/*" data-review-voice-file /></label>
+        </div>
+      </div>
+
+      <template data-review-file-template>
+        <li class="upload-item">
+          <img alt="" width="64" height="64" hidden />
+          <audio controls preload="metadata" hidden></audio>
+          <span class="upload-item__bar"><span data-progress></span></span>
+          <small data-status></small>
+          <button class="btn btn--link" type="button" data-retry hidden>{t("common.retry")}</button>
+          <button class="icon-btn icon-btn--sm" type="button" data-remove aria-label={t("cart.remove")}><Icon name="close" size={16} /></button>
+        </li>
+      </template>
+
+      <button class="btn btn--lg btn--block" type="submit" data-review-submit>{t("reviews.send")}</button>
+    </form>
+
+    <div class="review-form__done" data-review-success hidden>
+      <span class="review-form__done-icon"><Icon name="check-circle" size={34} /></span>
+      <p data-review-success-text></p>
+      <button class="btn btn--ghost" type="button" data-review-close>{t("common.close")}</button>
+    </div>
+  </div>
+</dialog>

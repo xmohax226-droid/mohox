@@ -1,0 +1,42 @@
+---
+import { actions } from "astro:actions";
+import { notFound } from "@wocart/storefront/astro";
+import { isAreaShown, landingSurface, resolveSurfaceDocument } from "@wocart/theme";
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { readPlaceOrderOutcome } from "@/lib/order-outcome";
+import { imageUrl } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+import { landingRead } from "@/theme/sections/shared";
+import { theme } from "@/theme/theme";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const slug = Astro.params.slug ?? "";
+const landing = await store.client.pages.landing(slug);
+if (!landing) return notFound(Astro);
+
+const outcome = readPlaceOrderOutcome(Astro.getActionResult(actions.placeOrder), store, t);
+if (outcome.redirect) return Astro.redirect(outcome.redirect);
+Astro.locals.placeOrderOutcome = outcome;
+
+const surface = landingSurface(landing.id);
+const page = resolveSurfaceDocument(theme, surface, landing.document, { content: store.content, locales: [store.locale] }).page;
+const reads = createReadCache();
+await reads.get(landingRead(landing.slug), async () => landing);
+const cover = [...landing.images].sort((a, b) => a.position - b.position)[0];
+---
+<StoreLayout
+  title={landing.metaTitle || landing.name}
+  description={landing.metaDescription || landing.name}
+  ogImage={imageUrl(cover?.url, store.config.media, 1200)}
+  pageType="landing"
+  noindex
+  whatsappProduct={landing.product?.name ?? null}
+  tracking={{ landing }}
+  header={isAreaShown(theme, page, "header")}
+  footer={isAreaShown(theme, page, "footer")}
+>
+  <Sections surface={surface} document={page} params={{ slug: landing.slug, surface: "landing" }} reads={reads} />
+</StoreLayout>

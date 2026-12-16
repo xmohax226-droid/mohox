@@ -1,0 +1,111 @@
+---
+/**
+ * The merchant's WhatsApp widget, as the App describes it: where it sits, its
+ * colour, whether it calls for attention, and — when the merchant wrote a
+ * greeting or a caption — a small card with the agent before the chat opens.
+ * The layout decides whether this page shows it, with the page's message.
+ * While an order form runs under the launcher it steps aside, so it never
+ * covers the form a shopper is filling.
+ */
+import type { WhatsAppContact } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  /** The store's WhatsApp on this page, every text resolved (`storeWhatsApp`). */
+  contact: WhatsAppContact;
+  closeLabel: string;
+}
+
+const { contact, closeLabel } = Astro.props;
+const card = contact.welcomeMessage !== null || contact.caption !== null;
+const label = contact.launcherLabel ?? contact.ctaLabel;
+---
+<div class="wa" data-wa data-position={contact.position} data-accent={contact.accent} data-attention={contact.attention ? "true" : "false"}>
+  {card ? (
+    <>
+      <div class="wa__card" id="wa-card" role="dialog" aria-labelledby="wa-name" hidden data-wa-card>
+        <div class="wa__head">
+          {contact.avatarUrl ? <img class="wa__avatar" src={contact.avatarUrl} alt="" width="44" height="44" loading="lazy" /> : <span class="wa__avatar" aria-hidden="true"><Icon name="whatsapp" size={22} /></span>}
+          <div>
+            <p class="wa__name" id="wa-name">{contact.agentName}</p>
+            {contact.caption && <p class="wa__caption">{contact.caption}</p>}
+          </div>
+          <button class="wa__close" type="button" data-wa-close aria-label={closeLabel}><Icon name="close" size={18} /></button>
+        </div>
+        {contact.welcomeMessage && <p class="wa__bubble">{contact.welcomeMessage}</p>}
+        <a class="wa__cta" href={contact.href} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={18} />{contact.ctaLabel}</a>
+      </div>
+      <button class="whatsapp-float" type="button" aria-expanded="false" aria-controls="wa-card" data-wa-launcher>
+        <Icon name="whatsapp" size={22} />
+        <span>{label}</span>
+      </button>
+    </>
+  ) : (
+    <a class="whatsapp-float" href={contact.href} target="_blank" rel="noopener noreferrer" aria-label={label} data-wa-launcher>
+      <Icon name="whatsapp" size={22} />
+      <span>{label}</span>
+    </a>
+  )}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-wa]");
+  const launcher = root?.querySelector<HTMLElement>("[data-wa-launcher]");
+  const card = root?.querySelector<HTMLElement>("[data-wa-card]");
+  if (root && launcher) {
+    // Attention once per session, never under reduced motion.
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("wa:attention") === "1";
+      sessionStorage.setItem("wa:attention", "1");
+    } catch {
+      // Private mode: the widget still works.
+    }
+    if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.attention = "false";
+
+    // The launcher steps aside while an order form runs under it: in the screen's bottom band, on its side.
+    const forms = document.querySelectorAll<HTMLElement>("[data-order-scope]");
+    if (forms.length > 0 && "IntersectionObserver" in window) {
+      const underLauncher = new Set<Element>();
+      const besideLauncher = (form: Element) => {
+        const a = form.getBoundingClientRect();
+        const b = launcher.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left;
+      };
+      const watch = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && besideLauncher(entry.target)) underLauncher.add(entry.target);
+            else underLauncher.delete(entry.target);
+          }
+          root.dataset.yield = String(underLauncher.size > 0 && (!card || card.hidden));
+        },
+        { rootMargin: "-80% 0px 0px 0px" },
+      );
+      forms.forEach((form) => watch.observe(form));
+    }
+
+    if (card) {
+      const setOpen = (open: boolean) => {
+        card.hidden = !open;
+        launcher.setAttribute("aria-expanded", String(open));
+        root.dataset.attention = "false";
+        if (open) card.querySelector<HTMLElement>("a")?.focus();
+      };
+      launcher.addEventListener("click", () => setOpen(Boolean(card.hidden)));
+      root.querySelector("[data-wa-close]")?.addEventListener("click", () => {
+        setOpen(false);
+        launcher.focus();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !card.hidden) {
+          setOpen(false);
+          launcher.focus();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!card.hidden && !root.contains(event.target as Node)) setOpen(false);
+      });
+    }
+  }
+</script>

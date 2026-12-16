@@ -1,0 +1,80 @@
+---
+/** The store's footer: who the store is, the merchant's menu, its pages and how to reach it. */
+import type { StoreMenu } from "@wocart/storefront";
+import { DEFAULT_COLLECTION_HANDLES, localizeHref, storefrontPath } from "@wocart/storefront";
+import { formatMessage, schemeClass } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import Logo from "@/components/ui/Logo.astro";
+import { storeWhatsApp } from "@/lib/whatsapp";
+import { createTranslator, localeTag } from "@/lib/i18n";
+import { menuHref } from "@/lib/nav";
+
+interface Props {
+  /** The merchant's footer menu, read by the section's load; null without one. */
+  storeMenu?: StoreMenu | null;
+  about?: string;
+  showPayment?: boolean;
+  scheme?: string;
+}
+
+const { storeMenu = null, about = "", showPayment = true, scheme } = Astro.props;
+const { config, settings, routing, locale, content } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const href = (path: string) => localizeHref(path, locale, routing);
+const social = settings.socialLinks.filter((link) => link.href);
+// Without a menu of its own the store still links its default collections.
+const shopLinks = storeMenu?.items.length
+  ? storeMenu.items.slice(0, 6).map((item) => ({ label: item.label, href: menuHref(item, locale, routing) }))
+  : [
+      { label: t("nav.shop"), href: href(storefrontPath("catalog")) },
+      ...DEFAULT_COLLECTION_HANDLES.map((handle) => ({ label: t(`footer.collection.${handle}`), href: href(storefrontPath("collection", { handle })) })),
+    ];
+const { phone, email } = config.contact;
+const whatsapp = storeWhatsApp(Astro.locals.store, Astro);
+const rights = formatMessage(content, "footer.rights", { year: String(new Date().getFullYear()), store: config.name }, { locale: localeTag(locale) });
+---
+<footer class:list={["site-footer", schemeClass(scheme)]}>
+  <div class="footer__inner frame">
+    <div>
+      <a class="footer__logo" href={href(storefrontPath("home"))}>
+        <Logo imageClass="footer__logo-img" textClass="footer__brand" height={48} loading="lazy" />
+      </a>
+      {about && <p class="footer__about">{about}</p>}
+      {social.length > 0 && (
+        <div class="footer__social">
+          {social.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label || link.network}><Icon name={link.network} size={18} /></a>)}
+        </div>
+      )}
+    </div>
+
+    <nav class="footer__col" aria-labelledby="footer-shop">
+      <h2 id="footer-shop">{t("footer.shop")}</h2>
+      <ul>{shopLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+    </nav>
+
+    <nav class="footer__col" aria-labelledby="footer-help">
+      <h2 id="footer-help">{t("footer.help")}</h2>
+      <ul>
+        <li><a href={href(storefrontPath("trackOrder"))}>{t("nav.track")}</a></li>
+        <li><a href={href(storefrontPath("contact"))}>{t("nav.contact")}</a></li>
+        {config.pages.slice(0, 5).map((page) => <li><a href={href(storefrontPath("page", { slug: page.slug }))}>{page.title}</a></li>)}
+      </ul>
+    </nav>
+
+    {(whatsapp || phone || email) && (
+      <div class="footer__col">
+        <h2>{t("footer.contact")}</h2>
+        <ul class="footer__contact">
+          {whatsapp && <li><a href={whatsapp.href} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} />{t("contact.whatsapp")}</a></li>}
+          {phone && <li><a href={`tel:${phone.replace(/\s+/g, "")}`} dir="ltr"><Icon name="phone" size={16} />{phone}</a></li>}
+          {email && <li><a href={`mailto:${email}`}><Icon name="mail" size={16} />{email}</a></li>}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  <div class="footer__bottom frame">
+    <p>{rights}</p>
+    {showPayment && <span class="footer__pay"><Icon name="cash" size={16} />{t("footer.payment")}</span>}
+  </div>
+</footer>

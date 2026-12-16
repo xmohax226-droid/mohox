@@ -1,0 +1,100 @@
+---
+import { localizeHref } from "@wocart/storefront";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import type { ResolvedImage, StyleValue } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import Photo from "@/components/ui/Photo.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { pickedImage, themePhoto } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+import Section from "@/components/ui/Section.astro";
+
+interface Slide {
+  id: string;
+  image?: ResolvedImage;
+  title?: string;
+  accent?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+interface Props {
+  slides?: Slide[];
+  height?: "tall" | "medium";
+  align?: "start" | "center";
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { slides = [], height = "tall", align = "start", scheme, style, blocks } = Astro.props;
+const { locale, routing, content, config } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const visible = slides.filter((slide) => slide.title || slide.accent);
+const photoOf = (slide: Slide, index: number) => pickedImage(slide.image, config.media) ?? themePhoto(`hero-${index + 1}`);
+const plain = visible.every((slide, index) => !photoOf(slide, index));
+---
+{visible.length > 0 ? (
+  <Section scheme={scheme} style={style} inner="bleed">
+  <section
+    class:list={["hero", `hero--${height}`, `hero--${align}`, plain && "hero--plain"]}
+    data-hero
+    aria-roledescription="carousel"
+    aria-label={t("a11y.featured")}
+  >
+    {visible.map((slide, index) => {
+      const photo = photoOf(slide, index);
+      return (
+        <div class:list={["hero__slide", photo && "hero__slide--photo"]} data-hero-slide data-active={index === 0 ? "true" : "false"} aria-hidden={index === 0 ? "false" : "true"}>
+          {photo && (
+            <div class="hero__media">
+              <Photo src={photo.src} alt={photo.alt} width={1920} sizes="100vw" priority={index === 0} position={photo.position} />
+            </div>
+          )}
+          <div class="hero__inner">
+            <div class="hero__content">
+              {index === 0 ? (
+                <h1 class="hero__title">{slide.title}{slide.accent && <> <span class="accent">{slide.accent}</span></>}</h1>
+              ) : (
+                <p class="hero__title">{slide.title}{slide.accent && <> <span class="accent">{slide.accent}</span></>}</p>
+              )}
+              {slide.subtitle && <p class="hero__subtitle">{slide.subtitle}</p>}
+              {slide.ctaLabel && slide.ctaHref && (
+                <div class="hero__actions">
+                  <a class="btn btn--lg" href={localizeHref(slide.ctaHref, locale, routing)} tabindex={index === 0 ? undefined : "-1"}>
+                    {slide.ctaLabel}
+                    <Icon name="chevron-right" size={18} class="icon-directional" />
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    })}
+
+    {visible.length > 1 && (
+      <>
+        <button class="hero__arrow hero__arrow--prev" type="button" data-hero-prev aria-label={t("a11y.previousSlide")}>
+          <Icon name="chevron-left" size={20} class="icon-directional" />
+        </button>
+        <button class="hero__arrow hero__arrow--next" type="button" data-hero-next aria-label={t("a11y.nextSlide")}>
+          <Icon name="chevron-right" size={20} class="icon-directional" />
+        </button>
+        <div class="hero__dots" role="group" aria-label={t("a11y.slides")}>
+          {visible.map((_slide, index) => (
+            <button class="hero__dot" type="button" aria-current={index === 0 ? "true" : "false"} aria-label={t("a11y.slide", { n: index + 1 })} data-hero-dot={index}></button>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.hero" icon="image" />
+) : null}
+
+<script>
+  import "@/scripts/hero";
+</script>

@@ -1,0 +1,35 @@
+---
+/** The merchant's own words: a heading, formatted text and a button, on any page. */
+import { localizeHref } from "@wocart/storefront";
+import { richTextToHtml, type RichTextDocument, type StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+
+interface Props {
+  title?: string;
+  body?: RichTextDocument;
+  ctaLabel?: string;
+  ctaHref?: string;
+  align?: "center" | "start";
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { title, body, ctaLabel = "", ctaHref = "", align = "center", scheme, style, blocks } = Astro.props;
+const { locale, routing } = Astro.locals.store;
+const html = body ? richTextToHtml(body) : "";
+---
+{title || html ? (
+  <Section scheme={scheme} style={style}>
+    <div class:list={["rich-text", align === "start" && "rich-text--start"]}>
+      <SectionHeading title={title} align={align} />
+      {html && <div class="prose" set:html={html} />}
+      {ctaLabel && ctaHref && <a class="btn" href={localizeHref(ctaHref, locale, routing)}>{ctaLabel}</a>}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.text" icon="edit" />
+) : null}

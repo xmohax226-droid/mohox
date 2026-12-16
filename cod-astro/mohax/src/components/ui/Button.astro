@@ -1,0 +1,45 @@
+---
+interface Props {
+  href?: string;
+  variant?: "primary" | "ghost" | "white" | "dark" | "link";
+  size?: "sm" | "md" | "lg";
+  block?: boolean;
+  type?: "button" | "submit";
+  class?: string;
+  ariaLabel?: string;
+  disabled?: boolean;
+  attrs?: Record<string, string | number | boolean | undefined>;
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  block = false,
+  type = "button",
+  class: className = "",
+  ariaLabel,
+  disabled = false,
+  attrs = {},
+} = Astro.props;
+
+const classes = [
+  "btn",
+  variant !== "primary" ? `btn--${variant}` : "",
+  size !== "md" ? `btn--${size}` : "",
+  block ? "btn--block" : "",
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+
+---
+{href ? (
+  <a href={href} class={classes} aria-label={ariaLabel} {...Object.fromEntries(Object.entries(attrs).filter(([, v]) => v !== undefined && v !== false))}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} aria-label={ariaLabel} disabled={disabled} {...Object.fromEntries(Object.entries(attrs).filter(([, v]) => v !== undefined && v !== false))}>
+    <slot />
+  </button>
+)}

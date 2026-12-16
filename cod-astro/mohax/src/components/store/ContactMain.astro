@@ -1,0 +1,79 @@
+---
+/**
+ * How a shopper reaches the store: its WhatsApp, phone, email and address —
+ * each a card once the store has it — the merchant's opening hours and note
+ * when written, its own pages, and how it is paid.
+ */
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+import { storeWhatsApp } from "@/lib/whatsapp";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  hours?: string;
+  note?: string;
+  showPages?: boolean;
+  showBreadcrumbs?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { title, subtitle, hours, note, showPages = true, showBreadcrumbs = true, scheme, style } = Astro.props;
+const store = Astro.locals.store;
+const { config, locale, routing } = store;
+const t = createTranslator(store.content, locale);
+const href = (path: string) => localizeHref(path, locale, routing);
+const { phone, email, address } = config.contact;
+const whatsapp = storeWhatsApp(store, Astro);
+
+type Card = { icon: string; title: string; detail: string; href?: string; whatsapp?: boolean; ltr?: boolean };
+const cards: Card[] = [
+  ...(whatsapp ? [{ icon: "whatsapp", title: t("contact.whatsapp"), detail: whatsapp.ctaLabel, href: whatsapp.href, whatsapp: true }] : []),
+  ...(phone ? [{ icon: "phone", title: t("contact.phone"), detail: phone, href: `tel:${phone.replace(/\s+/g, "")}`, ltr: true }] : []),
+  ...(email ? [{ icon: "mail", title: t("contact.email"), detail: email, href: `mailto:${email}`, ltr: true }] : []),
+  ...(address ? [{ icon: "map-pin", title: t("contact.address"), detail: address }] : []),
+  ...(hours ? [{ icon: "clock", title: t("contact.hoursTitle"), detail: hours }] : []),
+];
+const pages = showPages ? config.pages.map((page) => ({ title: page.title, href: href(storefrontPath("page", { slug: page.slug })) })) : [];
+---
+<Section scheme={scheme} style={style} class="contact-page">
+  {showBreadcrumbs && <Breadcrumbs items={[{ label: t("nav.home"), href: href(storefrontPath("home")) }, { label: t("contact.title") }]} />}
+  <header class="listing-head">
+    {title && <h1>{title}</h1>}
+    {subtitle && <p>{subtitle}</p>}
+  </header>
+  {cards.length > 0 ? (
+    <div class="contact-cards">
+      {cards.map((card) => card.href ? (
+        <a class="contact-card" href={card.href} target={card.whatsapp ? "_blank" : undefined} rel={card.whatsapp ? "noopener noreferrer" : undefined}>
+          <span class="contact-card__icon"><Icon name={card.icon} size={26} /></span>
+          <strong>{card.title}</strong>
+          <span dir={card.ltr ? "ltr" : undefined}>{card.detail}</span>
+        </a>
+      ) : (
+        <div class="contact-card">
+          <span class="contact-card__icon"><Icon name={card.icon} size={26} /></span>
+          <strong>{card.title}</strong>
+          <span class="contact-card__prose">{card.detail}</span>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p class="contact-none">{t("contact.none")}</p>
+  )}
+  {note && <p class="contact-note">{note}</p>}
+  {pages.length > 0 && (
+    <nav class="contact-help" aria-labelledby="contact-help-title">
+      <h2 id="contact-help-title">{t("footer.help")}</h2>
+      <ul>
+        {pages.map((page) => <li><a href={page.href}>{page.title}<Icon name="chevron-right" size={16} class="icon-directional" /></a></li>)}
+      </ul>
+    </nav>
+  )}
+  <p class="contact-page__note"><Icon name="cash" size={18} />{t("product.cod")}</p>
+</Section>

@@ -1,0 +1,8 @@
+---
+import AuthLayout from "@/layouts/AuthLayout.astro";
+import { SignInPageApp } from "@/features/auth/components/SignInPageApp";
+---
+
+<AuthLayout>
+  <SignInPageApp client:only="react" />
+</AuthLayout>

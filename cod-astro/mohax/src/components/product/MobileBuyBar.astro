@@ -1,0 +1,29 @@
+---
+/**
+ * The phone's bar under a product's order form: the price of the shopper's
+ * choice and the way to the form, shown while the form is out of view.
+ */
+import type { Product } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import { money } from "@/lib/money";
+import { createTranslator } from "@/lib/i18n";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const { config, content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const view = getProductView(product);
+---
+{!view.isOutOfStock && (
+  <div class="mobile-buy-bar" data-mobile-buy data-visible="false">
+    <span class="mobile-buy-bar__price">
+      <small>{t("cart.trust")}</small>
+      <strong data-mobile-total>{money(view.basePrice, config.currencySymbol || config.currency, locale)}</strong>
+    </span>
+    <a class="btn" href="#order" data-mobile-order><Icon name="bag" size={18} />{t("product.order")}</a>
+  </div>
+)}

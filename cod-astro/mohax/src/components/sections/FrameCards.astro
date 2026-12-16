@@ -1,0 +1,57 @@
+---
+import { localizeHref } from "@wocart/storefront";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import type { ResolvedImage, StyleValue } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import Photo from "@/components/ui/Photo.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { pickedImage, themePhoto } from "@/lib/images";
+import Section from "@/components/ui/Section.astro";
+
+interface FrameCard {
+  id: string;
+  image?: ResolvedImage;
+  title?: string;
+  body?: string;
+  href?: string;
+}
+
+interface Props {
+  cards?: FrameCard[];
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { cards = [], scheme, style, blocks } = Astro.props;
+const { locale, routing, config } = Astro.locals.store;
+---
+{cards.length > 0 ? (
+  <Section scheme={scheme} style={style}>
+    <div class="frame-cards">
+      {cards.map((card, index) => {
+        const photo = pickedImage(card.image, config.media) ?? themePhoto(`hero-${(index % 3) + 2}`);
+        return (
+          <a class="frame-card" href={localizeHref(card.href || "/customize", locale, routing)} data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive">
+            {photo && (
+              <span class="frame-card__media">
+                <Photo src={photo.src} alt={photo.alt} width={960} sizes="(min-width: 900px) 40vw, 100vw" position={photo.position} />
+              </span>
+            )}
+            <span class="frame-card__row">
+              <span class="frame-card__text">
+                {card.title && <span class="frame-card__title">{card.title}</span>}
+                {card.body && <span class="frame-card__body">{card.body}</span>}
+              </span>
+              <span class="frame-card__arrow" aria-hidden="true">
+                <Icon name="chevron-right" size={18} class="icon-directional" />
+              </span>
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.frameCards" icon="image" />
+) : null}

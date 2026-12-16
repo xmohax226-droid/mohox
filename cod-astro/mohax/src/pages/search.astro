@@ -1,0 +1,19 @@
+---
+/**
+ * Search, in the store's composition of the page: the platform finds the
+ * products a shopper's words name, best match first unless an order is
+ * chosen, a page at a time.
+ */
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const saved = await store.client.pageData.get("search");
+const params = { q: query, page: Astro.url.searchParams.get("page") ?? undefined, sort: Astro.url.searchParams.get("sort") ?? undefined, surface: "search" };
+---
+<StoreLayout title={query || t("search.title")} description={t("search.hint")} pageType="search" noindex>
+  <Sections surface="search" document={saved} params={params} />
+</StoreLayout>

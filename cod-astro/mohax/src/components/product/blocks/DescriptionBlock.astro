@@ -1,0 +1,19 @@
+---
+import type { Product } from "@wocart/storefront";
+import Icon from "@/components/ui/Icon.astro";
+import Description from "../Description.astro";
+
+interface Props {
+  product?: Product | null;
+  title?: string;
+  open?: boolean;
+}
+
+const { product, title = "", open = true } = Astro.props;
+---
+{product?.description && (
+  <details class="accordion" open={open}>
+    <summary>{title}<Icon name="chevron-down" size={17} /></summary>
+    <div class="accordion__body"><Description product={product} /></div>
+  </details>
+)}

@@ -1,0 +1,9 @@
+---
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+
+const saved = await Astro.locals.store.client.pageData.get("home");
+---
+<StoreLayout pageType="home">
+  <Sections surface="home" document={saved} />
+</StoreLayout>

@@ -1,0 +1,20 @@
+---
+import { richTextToHtml, type RichTextDocument } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  title?: string;
+  body?: RichTextDocument;
+  icon?: string;
+  open?: boolean;
+}
+
+const { title = "", body, icon, open = false } = Astro.props;
+const html = body ? richTextToHtml(body) : "";
+---
+{title && html && (
+  <details class="accordion" open={open}>
+    <summary>{icon && <Icon name={icon} size={18} class="accordion__icon" />}{title}<Icon name="chevron-down" size={17} /></summary>
+    <div class="accordion__body prose" set:html={html} />
+  </details>
+)}

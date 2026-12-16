@@ -1,0 +1,29 @@
+---
+/**
+ * The basket's checkout: its order form, with a way back to the basket. The
+ * route sends a placed order on to its confirmation before this renders; a
+ * refused one renders its errors here.
+ */
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import OrderForm from "@/components/checkout/OrderForm.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  title?: string;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { title, scheme, style } = Astro.props;
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+---
+<Section scheme={scheme} style={style} class="checkout-page">
+  <div class="checkout-head">
+    {title && <h1>{title}</h1>}
+    <button class="btn btn--link" type="button" data-cart-open><Icon name="edit" size={15} />{t("checkout.editCart")}</button>
+  </div>
+  <OrderForm mode="basket" outcome={Astro.locals.placeOrderOutcome} />
+</Section>

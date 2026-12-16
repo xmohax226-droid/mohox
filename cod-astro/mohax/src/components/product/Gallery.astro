@@ -1,0 +1,66 @@
+---
+/**
+ * The product's photos as a track the shopper swipes — on a phone the next
+ * photo peeks in at the edge, so it is plain there are more — with a counter,
+ * the saving as a sticker, and thumbnails beside or under it on a wide screen.
+ * Choosing a variant with its own photo scrolls to it (`scripts/product.ts`).
+ */
+import type { Product } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import { imageUrl } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+import Icon from "@/components/ui/Icon.astro";
+import Photo from "@/components/ui/Photo.astro";
+
+interface Props {
+  product: Product;
+  thumbnails?: "side" | "below";
+  /** The page's main photo: the first slide loads first. */
+  priority?: boolean;
+}
+
+const { product, thumbnails = "side", priority = true } = Astro.props;
+const { content, locale, config } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const view = getProductView(product);
+const images = [...product.images].sort((a, b) => a.position - b.position);
+const several = images.length > 1;
+---
+<div class:list={["gallery", several && `gallery--${thumbnails}`, !several && "gallery--single"]} data-gallery>
+  <div class="gallery__stage">
+    <div class="gallery__track" data-gallery-track tabindex={several ? "0" : undefined} aria-label={several ? t("product.gallery") : undefined} role={several ? "region" : undefined}>
+      {images.length > 0 ? images.map((image, index) => (
+        <figure class="gallery__slide" data-image-id={image.id} aria-label={several ? t("a11y.photoOf", { n: index + 1, total: images.length }) : undefined}>
+          <Photo
+            src={image.url}
+            alt={image.altText || product.name}
+            width={1100}
+            ratio={1}
+            widths={[360, 540, 720, 960, 1100]}
+            sizes="(min-width: 1100px) 560px, (min-width: 900px) 50vw, 88vw"
+            priority={priority && index === 0}
+          />
+        </figure>
+      )) : (
+        <div class="gallery__slide gallery__slide--empty" aria-hidden="true"><Icon name="image" size={44} /></div>
+      )}
+    </div>
+    {view.hasDiscount && <span class="gallery__sticker" data-gallery-sticker aria-hidden="true">−{view.discountPct}%</span>}
+    {several && (
+      <>
+        <span class="gallery__count" dir="ltr" aria-hidden="true"><strong data-gallery-current>1</strong>/{images.length}</span>
+        <button class="gallery__arrow gallery__arrow--prev" type="button" data-gallery-prev aria-label={t("common.previous")}><Icon name="chevron-left" size={20} class="icon-directional" /></button>
+        <button class="gallery__arrow gallery__arrow--next" type="button" data-gallery-next aria-label={t("common.next")}><Icon name="chevron-right" size={20} class="icon-directional" /></button>
+      </>
+    )}
+  </div>
+  {several && (
+    <div class="gallery__thumbs" role="group" aria-label={t("product.gallery")}>
+      {images.map((image, index) => (
+        <button class="gallery__thumb" type="button" data-gallery-index={index} aria-current={index === 0 ? "true" : "false"} aria-label={t("a11y.photoOf", { n: index + 1, total: images.length })}>
+          <img src={imageUrl(image.url, config.media, 176, 1) ?? image.url} alt="" width="88" height="88" loading="lazy" decoding="async" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>

@@ -1,0 +1,33 @@
+---
+/** The store's published languages as a small menu, wherever a part of the page shows it. */
+import Icon from "@/components/ui/Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  /** `bar`: inside the announcement bar; `header`: beside search and the basket. */
+  place: "bar" | "header";
+}
+
+const { place } = Astro.props;
+const { config, languages, locale, content } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const current = config.locales.find((entry) => entry.code === locale);
+---
+{languages.length > 0 && (
+  <details class:list={["locale", `locale--${place}`]} data-locale-menu>
+    <summary class="locale__trigger" aria-label={t("nav.language")}>
+      <Icon name="globe" size={place === "header" ? 18 : 14} />
+      <span class="locale__name">{current?.nativeName ?? locale}</span>
+      <span class="locale__code" aria-hidden="true">{locale.toUpperCase()}</span>
+      <Icon name="chevron-down" size={13} />
+    </summary>
+    <div class="locale__menu">
+      {languages.map((language) => (
+        <a href={language.href} hreflang={language.code} lang={language.code} aria-current={language.code === locale ? "true" : undefined}>
+          <span>{language.label}</span>
+          {language.code === locale && <Icon name="check" size={14} />}
+        </a>
+      ))}
+    </div>
+  </details>
+)}

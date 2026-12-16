@@ -1,0 +1,62 @@
+{
+ "id": "fixture:product:tote",
+ "name": "حقيبة قماشية",
+ "description": "<p>حقيبة متينة من القماش لكل يوم.</p>",
+ "descriptionFormat": "html",
+ "handle": "canvas-tote",
+ "currency": "DZD",
+ "price": 900,
+ "compareAtPrice": null,
+ "type": "PHYSICAL",
+ "hasVariants": false,
+ "variantOptions": null,
+ "sku": "CANVAS-TOTE",
+ "inventory": 76,
+ "trackInventory": true,
+ "lowStockThreshold": 5,
+ "categoryId": "fixture:category:accessories",
+ "tags": [
+  "essentials"
+ ],
+ "descriptionPlain": "حقيبة متينة من القماش لكل يوم.",
+ "category": {
+  "id": "fixture:category:accessories",
+  "name": "إكسسوارات",
+  "slug": "accessories",
+  "description": "ما تحتاجه كل يوم.",
+  "parentId": null,
+  "image": null,
+  "metaTitle": null,
+  "metaDescription": null,
+  "metaKeywords": null,
+  "position": 101,
+  "createdAt": "2026-10-23T18:00:00.000Z",
+  "updatedAt": "2026-10-23T18:00:00.000Z"
+ },
+ "variants": [],
+ "images": [],
+ "quantityPricing": {
+  "offerId": "fixture:offer:tote-tiers",
+  "name": "عرض الكمية",
+  "triggerVariantId": null,
+  "tiers": [
+   {
+    "quantity": 2,
+    "price": 1600,
+    "freeShipping": false
+   },
+   {
+    "quantity": 3,
+    "price": 2100,
+    "freeShipping": true
+   }
+  ]
+ },
+ "offers": [],
+ "reviewStats": {
+  "avgRating": 4.7,
+  "reviewCount": 3
+ },
+ "metaTitle": null,
+ "metaDescription": null
+}

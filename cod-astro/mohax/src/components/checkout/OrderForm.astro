@@ -1,0 +1,280 @@
+---
+/**
+ * The one cash-on-delivery order form, for a product page (`direct`: the one
+ * product it was rendered for) and the checkout (`basket`). Shoppers in
+ * Algeria know this order of things: who you are, where it goes, how it
+ * arrives, what it costs, one confirm button. The server prices everything;
+ * the summary only shows its quote.
+ */
+import { actions } from "astro:actions";
+import type { ProductDetail } from "@wocart/storefront";
+import { WILAYAS, getProductView } from "@wocart/storefront";
+import { schemeClass } from "@wocart/theme";
+import type { PlaceOrderOutcome } from "@/lib/order-outcome";
+import { couponNotice } from "@/lib/coupon-notice";
+import { createTranslator } from "@/lib/i18n";
+import { imageUrl } from "@/lib/images";
+import { variantLabel as labelOf } from "@/lib/products";
+import { money } from "@/lib/money";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  mode: "direct" | "basket";
+  /** The product a direct form orders. */
+  product?: ProductDetail;
+  outcome?: PlaceOrderOutcome | undefined;
+  landingPageSlug?: string | null;
+  /** The three promises under the button: no prepayment, a confirmation call, delivery everywhere. */
+  showAssurances?: boolean;
+  /** The basket button beside the order button, where the store has a basket; a landing page only takes the order. */
+  addToCart?: boolean;
+  /** The form's title; the theme's own when absent. */
+  title?: string | undefined;
+  /** The colour scheme the form wears; its section's when absent. */
+  scheme?: string | undefined;
+  /** A product without offers takes its quantity here, beside the order button. */
+  quantity?: boolean;
+}
+
+const { mode, product, outcome, landingPageSlug = null, showAssurances = true, addToCart = true, title, scheme, quantity = false } = Astro.props;
+const store = Astro.locals.store;
+const { config, locale, content } = store;
+const t = createTranslator(content, locale);
+const symbol = config.currencySymbol || "DZD";
+const format = (amount: number) => money(amount, symbol, locale);
+const policy = config.checkoutForm;
+const cartEnabled = config.cartEnabled === true && addToCart;
+const fieldErrors = outcome?.fieldErrors ?? {};
+const notice = outcome?.notice ?? "";
+const couponRefusal = outcome?.couponRefusal ?? null;
+const refusalNotice = couponRefusal ? couponNotice({ applied: false, ...couponRefusal }, t, format) : null;
+
+const view = product ? getProductView(product) : null;
+const variant = view?.defaultVariant ?? null;
+const variantLabel = labelOf(variant?.variations);
+const unitPrice = view?.basePrice ?? 0;
+const cover = product ? [...product.images].sort((a, b) => a.position - b.position)[0] : undefined;
+const soldOut = view?.isOutOfStock ?? false;
+const showQuantity = mode === "direct" && product !== undefined && quantity;
+const maxQuantity = product?.trackInventory ? Math.max(1, Math.min(100, variant?.inventory ?? product.inventory)) : 100;
+
+const deliveryChoices = [
+  { value: "home", icon: "home", label: t("checkout.deliveryHome"), on: policy.deliveryOptions.home },
+  { value: "stop_desk", icon: "truck", label: t("checkout.deliveryDesk"), on: policy.deliveryOptions.stopDesk },
+].filter((choice) => choice.on);
+const addressRequired = policy.address === "required";
+const isArabic = locale.startsWith("ar");
+const id = (name: string) => `${mode}-${name}`;
+const err = (name: string) => fieldErrors[name];
+---
+<div class:list={["order-panel", scheme && schemeClass(scheme)]} data-order-scope id="order">
+  <form class="order-form" method="post" action={actions.placeOrder} data-order-form data-order-mode={mode} novalidate>
+    {mode === "direct" && product ? (
+      <>
+        <input type="hidden" name="productId" value={product.id} />
+        <input type="hidden" name="productName" value={product.name} />
+        <input type="hidden" name="pricePerUnit" value={unitPrice} />
+        <input type="hidden" name="variantId" value={variant?.id ?? ""} />
+        <input type="hidden" name="variantLabel" value={variantLabel} />
+        <input type="hidden" name="offerId" value="" />
+        <input type="hidden" name="variantSelections" value="[]" />
+        {!showQuantity && <input type="hidden" name="quantity" value="1" />}
+      </>
+    ) : (
+      <input type="hidden" name="items" value="[]" data-orders-items />
+    )}
+    <input type="hidden" name="customFieldResponses" value="[]" data-custom-responses />
+    <input type="hidden" name="otpToken" value="" data-otp-token />
+    <input type="hidden" name="landingPageSlug" value={landingPageSlug ?? ""} />
+    {config.turnstileEnabled && <input type="hidden" name="turnstileToken" value="" data-turnstile-token />}
+
+    <div class="order-panel__head">
+      <h2 class="order-panel__title">{title || t("product.completeOrder")}</h2>
+    </div>
+
+    {notice && (
+      <div class="notice notice--error" role="alert"><Icon name="alert" size={18} /><p>{notice}</p></div>
+    )}
+
+    <div class="order-fields">
+      <div class="field-pair">
+        <div class="field field--icon">
+          <label class="sr-only" for={id("name")}>{t("checkout.name")}</label>
+          <Icon name="user" size={18} class="field__icon" />
+          <input class="input" id={id("name")} name="customerName" autocomplete="name" required placeholder={t("checkout.namePlaceholder")} aria-invalid={err("customerName") ? "true" : undefined} />
+          <span class="field-error" aria-live="polite">{err("customerName")}</span>
+        </div>
+        <div class="field field--icon">
+          <label class="sr-only" for={id("phone")}>{t("checkout.phone")}</label>
+          <Icon name="phone" size={18} class="field__icon" />
+          <input class="input" id={id("phone")} name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder={t("checkout.phonePlaceholder")} aria-invalid={err("phone") ? "true" : undefined} />
+          <span class="field-error" aria-live="polite">{err("phone")}</span>
+        </div>
+      </div>
+
+      {policy.email !== "hidden" && (
+        <div class="field field--icon">
+          <label class="sr-only" for={id("email")}>{t("checkout.email")}</label>
+          <Icon name="mail" size={18} class="field__icon" />
+          <input class="input" id={id("email")} name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="254" required={policy.email === "required"} placeholder={policy.email === "required" ? `${t("checkout.email")} *` : `${t("checkout.email")} (${t("common.optional")})`} aria-invalid={err("email") ? "true" : undefined} />
+          <span class="field-error" aria-live="polite">{err("email")}</span>
+        </div>
+      )}
+
+      <div class="field-pair">
+        <div class="field field--icon">
+          <label class="sr-only" for={id("wilaya")}>{t("checkout.wilaya")}</label>
+          <Icon name="map-pin" size={18} class="field__icon" />
+          <span class="select-field"><select class="select" id={id("wilaya")} name="wilayaId" required data-wilaya aria-invalid={err("wilayaId") ? "true" : undefined}>
+            <option value="" data-placeholder>{t("checkout.wilayaPlaceholder")}</option>
+            {WILAYAS.map((wilaya) => (
+              <option value={wilaya.id}>{String(wilaya.id).padStart(2, "0")} · {isArabic ? wilaya.nameAr || wilaya.name : wilaya.name}</option>
+            ))}
+          </select></span>
+          <span class="field-error" aria-live="polite">{err("wilayaId")}</span>
+        </div>
+        <div class="field field--icon">
+          <label class="sr-only" for={id("commune")}>{t("checkout.commune")}</label>
+          <Icon name="map-pin" size={18} class="field__icon" />
+          <span class="select-field"><select class="select" id={id("commune")} name="communeId" required disabled data-commune aria-invalid={err("communeId") ? "true" : undefined}>
+            <option value="" data-placeholder>{t("checkout.communePlaceholder")}</option>
+          </select></span>
+          <span class="field-error" aria-live="polite">{err("communeId")}</span>
+        </div>
+      </div>
+
+      <fieldset class:list={["delivery-choice", deliveryChoices.length === 1 && "delivery-choice--single"]}>
+        <legend class="sr-only">{t("checkout.deliveryLabel")}</legend>
+        {deliveryChoices.map((choice, index) => (
+          <label class="delivery-choice__option">
+            <input type="radio" name="deliveryType" value={choice.value} checked={index === 0} />
+            <Icon name={choice.icon} size={20} />
+            <span class="delivery-choice__label">{choice.label}</span>
+            <span class="delivery-choice__fee" data-delivery-fee={choice.value}></span>
+          </label>
+        ))}
+      </fieldset>
+
+      {policy.address !== "hidden" && (
+        <div class="field field--icon" data-address-field data-required={addressRequired ? "" : undefined}>
+          <label class="sr-only" for={id("address")}>{t("checkout.address")}</label>
+          <Icon name="home" size={18} class="field__icon" />
+          <input class="input" id={id("address")} name="address" autocomplete="street-address" required={addressRequired} placeholder={addressRequired ? `${t("checkout.addressPlaceholder")} *` : t("checkout.addressPlaceholder")} aria-invalid={err("address") ? "true" : undefined} />
+          <span class="field-error" aria-live="polite">{err("address")}</span>
+        </div>
+      )}
+
+      {policy.notes !== "hidden" && (
+        <div class="field">
+          <label class="sr-only" for={id("notes")}>{t("checkout.notes")}</label>
+          <textarea class="textarea" id={id("notes")} name="notes" rows="2" placeholder={t("checkout.notesPlaceholder")}></textarea>
+        </div>
+      )}
+
+      {policy.customFields.map((field) => (
+        <div class="field" data-custom-field={field.id}>
+          <label class="field-label" for={id(`cf-${field.id}`)}>{field.label} {field.required && <span class="req">*</span>}</label>
+          {field.type === "textarea" ? (
+            <textarea class="textarea" id={id(`cf-${field.id}`)} rows="2" required={field.required}></textarea>
+          ) : field.type === "select" ? (
+            <span class="select-field"><select class="select" id={id(`cf-${field.id}`)} required={field.required}>
+              <option value="" data-placeholder>—</option>
+              {(field.options ?? []).map((option) => <option value={option}>{option}</option>)}
+            </select></span>
+          ) : (
+            <input class="input" id={id(`cf-${field.id}`)} type={field.type === "number" ? "number" : "text"} required={field.required} />
+          )}
+          <span class="field-error" aria-live="polite"></span>
+        </div>
+      ))}
+    </div>
+
+    {config.otpEnabled && (
+      <div class="otp-box" data-otp-step hidden>
+        <div class="otp-box__head"><Icon name="whatsapp" size={18} /><strong>{t("checkout.otpTitle")}</strong></div>
+        <p class="otp-status" data-otp-status aria-live="polite"></p>
+        <div data-otp-code-wrap hidden>
+          <label class="sr-only" for={id("otp")}>{t("checkout.otpCode")}</label>
+          <input class="input otp-code" id={id("otp")} type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" data-otp-code placeholder="••••••" />
+        </div>
+        <div class="cluster">
+          <button class="btn btn--ghost btn--sm" type="button" data-otp-resend>{t("checkout.otpResend")}</button>
+          <button class="btn btn--link" type="button" data-otp-change>{t("checkout.otpChangePhone")}</button>
+        </div>
+      </div>
+    )}
+
+    {config.turnstileEnabled && config.turnstileSiteKey && (
+      <div class="cf-turnstile" data-sitekey={config.turnstileSiteKey} data-theme="light"></div>
+    )}
+
+    <div class="coupon">
+      <button class="coupon__toggle" type="button" data-coupon-toggle aria-expanded={refusalNotice ? "true" : "false"} aria-controls={id("coupon-box")}>
+        <Icon name="tag" size={16} />{t("checkout.couponToggle")}
+      </button>
+      <div class="coupon__box" id={id("coupon-box")} data-coupon-box hidden={!refusalNotice}>
+        <label class="sr-only" for={id("coupon")}>{t("checkout.couponPlaceholder")}</label>
+        <input class="input" id={id("coupon")} name="couponCode" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" data-coupon-input placeholder={t("checkout.couponPlaceholder")} />
+        <button class="btn btn--ghost" type="button" data-coupon-apply>{t("cart.couponApply")}</button>
+      </div>
+      <p class="coupon__note" data-coupon-note data-state={refusalNotice?.tone} hidden={!refusalNotice} aria-live="polite">{refusalNotice?.text}</p>
+    </div>
+
+    <div class="order-summary" aria-live="polite">
+      <div class="order-summary__lines" data-summary-lines>
+        {mode === "direct" && product && (
+          <div class="checkout-line">
+            <div class="checkout-line__img">
+              {cover && <img src={imageUrl(cover.url, config.media, 108, 1) ?? cover.url} alt="" width="54" height="54" />}
+              <span class="checkout-line__qty" data-summary-qty>1</span>
+            </div>
+            <div><p class="checkout-line__title">{product.name}{variantLabel && <span class="checkout-line__variant" dir="auto">{variantLabel}</span>}</p></div>
+            <span class="checkout-line__price">{format(unitPrice)}</span>
+          </div>
+        )}
+      </div>
+      <div data-summary-rewards></div>
+      <div class="checkout-totals">
+        <div class="row"><span>{t("cart.subtotal")}</span><strong data-summary-subtotal>{mode === "direct" ? format(unitPrice) : "—"}</strong></div>
+        <div class="row" data-summary-discount-row hidden><span>{t("checkout.discount")}</span><strong data-summary-discount>—</strong></div>
+        <div class="row"><span>{t("checkout.fee")} <small data-delivery-note>{t("cart.deliveryAtCheckout")}</small></span><strong data-summary-delivery>—</strong></div>
+        <div class="row row--total"><span>{t("cart.total")}</span><strong data-summary-total>{mode === "direct" ? format(unitPrice) : "—"}</strong></div>
+      </div>
+    </div>
+
+    <div class="notice notice--warn" data-checkout-client-error hidden></div>
+
+    <div class:list={["order-actions", showQuantity && "order-actions--quantity"]}>
+      {showQuantity && (
+        <div class="quantity-stepper">
+          <span class="variant-label">{t("product.quantity")}</span>
+          <div class="stepper" dir="ltr">
+            <button type="button" data-qty-minus aria-label={t("cart.decrease")}><Icon name="minus" size={16} /></button>
+            <input type="number" name="quantity" value="1" min="1" max={maxQuantity} inputmode="numeric" data-qty-input aria-label={t("product.quantity")} />
+            <button type="button" data-qty-plus aria-label={t("cart.increase")}><Icon name="plus" size={16} /></button>
+          </div>
+        </div>
+      )}
+      <button class="btn btn--lg btn--block order-submit" type="submit" data-checkout-submit disabled={soldOut || undefined}>
+        <span data-submit-label>{soldOut ? t("product.soldOut") : t("checkout.place")}</span>
+      </button>
+      {mode === "direct" && cartEnabled && (
+        <button class="btn btn--ghost btn--block" type="button" data-add-to-cart>
+          <Icon name="bag" size={17} />{t("product.add")}
+        </button>
+      )}
+    </div>
+
+    {showAssurances && <ul class="assure">
+      <li><Icon name="shield" size={20} />{t("checkout.assureNoPrepay")}</li>
+      <li><Icon name="truck" size={20} />{t("checkout.assureFee")}</li>
+      <li><Icon name="package" size={20} />{t("checkout.assureTrack")}</li>
+    </ul>}
+
+    <p class="order-note">{t("checkout.orderNumberNote")}</p>
+  </form>
+</div>
+
+<script>
+  import "@/scripts/order-form";
+</script>

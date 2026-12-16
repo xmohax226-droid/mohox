@@ -1,0 +1,46 @@
+---
+/**
+ * One photo, sized for where it sits: `sizes` says how wide it shows, and the
+ * browser picks the smallest file that fills it. The first photo on a page is
+ * `priority`; every other one waits until it is near the screen.
+ */
+import { imageSrcset, imageUrl, type Picture } from "@/lib/images";
+
+interface Props {
+  src: string | null | undefined;
+  alt?: string | undefined;
+  /** The widest file needed, in CSS pixels at 2× density. */
+  width: number;
+  /** Height ÷ width to crop to; absent, the photo keeps its shape. */
+  ratio?: number;
+  sizes: string;
+  widths?: readonly number[];
+  priority?: boolean;
+  class?: string;
+  /** A merchant-picked image's focal point. */
+  position?: Picture["position"];
+  attrs?: Record<string, string>;
+}
+
+const { src, alt = "", width, ratio, sizes, widths = [360, 540, 720, 960, 1280, 1600, 1920], priority = false, class: className, position, attrs = {} } = Astro.props;
+const steps = widths.filter((step) => step <= width);
+const { media } = Astro.locals.store.config;
+const url = imageUrl(src, media, width, ratio);
+const srcset = imageSrcset(src, media, steps.length > 0 ? steps : [width], ratio);
+---
+{url && (
+  <img
+    class={className}
+    src={url}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    alt={alt}
+    width={width}
+    height={ratio ? Math.round(width * ratio) : undefined}
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    decoding={priority ? "sync" : "async"}
+    style={position ? `object-position:${position}` : undefined}
+    {...attrs}
+  />
+)}

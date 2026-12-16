@@ -1,0 +1,15 @@
+dist/
+node_modules/
+.astro/
+.wrangler/
+.wrangler-output/
+.dev.vars
+.vercel/
+.env*
+.DS_Store
+.dev.vars.before-local-store
+.wocart/
+design/
+
+.vercel
+.env*

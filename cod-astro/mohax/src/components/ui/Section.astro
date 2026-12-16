@@ -1,0 +1,35 @@
+---
+/**
+ * A section's frame: the colour scheme it wears — its band runs the page's
+ * full width — and its style: the room above and below on the band, how wide
+ * the content runs inside it. Every section renders through this frame, so a
+ * merchant's colours and spacing mean the same in each one.
+ */
+import { schemeClass, styleClasses, type StyleValue } from "@wocart/theme";
+
+interface Props {
+  scheme?: string | undefined;
+  style?: StyleValue | undefined;
+  class?: string;
+  /** The inner column's class; `frame` is the page's gutter and width. */
+  inner?: string;
+  as?: "section" | "div" | "aside";
+  id?: string;
+  label?: string;
+  labelledby?: string;
+}
+
+const { scheme, style, class: className, inner = "frame", as: Tag = "section", id, label, labelledby } = Astro.props;
+const band = style?.spacing ? styleClasses({ spacing: style.spacing }) : "";
+const width = style?.size ? styleClasses({ size: style.size }) : "";
+const colors = schemeClass(scheme);
+---
+<Tag
+  id={id}
+  class:list={["band", colors, band, className]}
+  aria-label={label}
+  aria-labelledby={labelledby}
+  data-reveal
+>
+  <div class:list={[inner, width]}><slot /></div>
+</Tag>

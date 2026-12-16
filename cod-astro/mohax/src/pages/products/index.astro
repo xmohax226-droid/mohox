@@ -1,0 +1,15 @@
+---
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const saved = await store.client.pageData.get("catalog");
+const page = Astro.url.searchParams.get("page") ?? undefined;
+const sort = Astro.url.searchParams.get("sort") ?? undefined;
+---
+<StoreLayout title={t("nav.shop")} description={store.config.metaDescription || t("collection.subtitle")} pageType="catalog">
+  <Sections surface="catalog" document={saved} params={{ surface: "catalog", page, sort }} reads={createReadCache()} />
+</StoreLayout>

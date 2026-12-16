@@ -1,0 +1,24 @@
+---
+/**
+ * What a section with nothing to show yet draws in the editor's preview — no
+ * products picked, no photos, no text — so the merchant can see, select and
+ * fill it. A shopper's page never renders it: a section with nothing to show
+ * renders nothing there.
+ */
+import Icon from "./Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+import type { ContentKey } from "@/theme/content";
+
+interface Props {
+  /** What the merchant should do to fill the section. */
+  hint: ContentKey;
+  icon?: string;
+}
+
+const { hint, icon = "sparkles" } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+---
+<div class="editor-placeholder">
+  <Icon name={icon} size={26} />
+  <p>{t(hint)}</p>
+</div>

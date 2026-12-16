@@ -1,0 +1,20 @@
+---
+import { notFound } from "@wocart/storefront/astro";
+import { createReadCache } from "@wocart/theme/astro";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const handle = Astro.params.handle ?? "";
+const reads = createReadCache();
+const collection = await reads.get(`collection:${handle}`, () => store.client.collections.get(handle));
+if (!collection) return notFound(Astro);
+const saved = await store.client.pageData.get("collection");
+const page = Astro.url.searchParams.get("page") ?? undefined;
+const sort = Astro.url.searchParams.get("sort") ?? undefined;
+---
+<StoreLayout title={collection.title} description={collection.description || t("collection.subtitle")} pageType="collection">
+  <Sections surface="collection" document={saved} params={{ surface: "collection", handle, page, sort }} reads={reads} />
+</StoreLayout>

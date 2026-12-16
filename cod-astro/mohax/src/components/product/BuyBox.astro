@@ -1,0 +1,96 @@
+---
+/**
+ * What the shopper chooses before ordering: the product's options, then its
+ * offers as tiles — or, without offers, how many pieces. It writes the choice
+ * into the fields the order form and the basket read (variant, quantity,
+ * offer, a variant per piece) and the product script keeps them current.
+ */
+import type { Product } from "@wocart/storefront";
+import { getProductView, optionStates } from "@wocart/storefront";
+import { offerTiles } from "@/lib/offer-tiles";
+import { choosableOptions, variantLabel } from "@/lib/products";
+import { imageUrl } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+import OfferChoice from "./OfferChoice.astro";
+
+interface Props {
+  product: Product;
+  href: string;
+  /** Offer tiles; off where the shopper only adds to the basket. */
+  offers?: boolean;
+}
+
+const { product, href, offers = true } = Astro.props;
+const { content, locale, config } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const view = getProductView(product);
+const variant = view.defaultVariant;
+const selection = { ...(variant?.variations ?? {}) };
+const states = optionStates(product, selection);
+const options = choosableOptions(product);
+const tiles = offers ? offerTiles(product, view.basePrice, view.comparePrice) : [];
+const cover = [...product.images].sort((a, b) => a.position - b.position)[0];
+---
+<div class="buy-box" data-buy-box>
+  {options.map((option) => (
+    <div class="variant-group" data-option-group={option.name}>
+      <p class="variant-label">{t("product.variant", { option: option.name })} <span data-option-chosen={option.name}>{selection[option.name] ?? ""}</span></p>
+      <div class="option-values">
+        {option.values.map((value) => {
+          const state = states[option.name]?.[value.value] ?? "unavailable";
+          return (
+            <button
+              class="option-value"
+              type="button"
+              data-option={option.name}
+              data-value={value.value}
+              data-state={state}
+              aria-pressed={selection[option.name] === value.value ? "true" : "false"}
+              disabled={state === "unavailable"}
+            >
+              {value.hexColor && <span class="option-value__swatch" style={`--swatch:${value.hexColor}`} aria-hidden="true"></span>}
+              <span>{value.value}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+
+  {tiles.length > 0 && (
+    <>
+      <OfferChoice tiles={tiles} variantId={variant?.id ?? null} />
+      {options.length > 0 && (
+        <div class="offer-units" data-offer-units hidden>
+          <p class="variant-label">{t("offer.eachPiece")}</p>
+          <div data-offer-unit-rows></div>
+          <template data-offer-unit-template>
+            <div class="offer-unit" data-offer-unit>
+              <span class="offer-unit__label" data-offer-unit-label></span>
+              {options.map((option) => (
+                <div class="option-values option-values--compact">
+                  {option.values.map((value) => (
+                    <button class="option-value option-value--sm" type="button" data-unit-option={option.name} data-value={value.value}>
+                      {value.hexColor && <span class="option-value__swatch" style={`--swatch:${value.hexColor}`} aria-hidden="true"></span>}
+                      <span>{value.value}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </template>
+        </div>
+      )}
+    </>
+  )}
+
+  <input type="hidden" name="productId" value={product.id} />
+  <input type="hidden" name="productName" value={product.name} />
+  <input type="hidden" name="variantId" value={variant?.id ?? ""} />
+  <input type="hidden" name="variantLabel" value={variantLabel(variant?.variations)} />
+  <input type="hidden" name="pricePerUnit" value={view.basePrice} />
+  <input type="hidden" name="offerId" value={tiles.find((tile) => tile.variantId === null || tile.variantId === variant?.id)?.offerId ?? ""} />
+  <input type="hidden" name="variantSelections" value="[]" />
+  <input type="hidden" name="href" value={href} />
+  <input type="hidden" name="image" value={imageUrl(cover?.url, config.media, 240, 1) ?? ""} />
+</div>

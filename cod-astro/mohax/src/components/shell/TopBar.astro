@@ -1,0 +1,54 @@
+---
+/** The announcement bar: the merchant's messages, the store's social links and its languages. */
+import { localizeHref } from "@wocart/storefront";
+import { schemeClass } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import LanguageMenu from "./LanguageMenu.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  announcements?: { id: string; icon?: string; text?: string; link?: string }[];
+  showSocial?: boolean;
+  showLanguage?: boolean;
+  scheme?: string;
+}
+
+const { announcements = [], showSocial = true, showLanguage = false, scheme } = Astro.props;
+const { settings, routing, languages: pageLanguages, locale, content } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const social = showSocial ? settings.socialLinks.filter((link) => link.href) : [];
+const messages = announcements.filter((message) => message.text);
+const languages = showLanguage && pageLanguages.length > 0;
+---
+{(messages.length > 0 || social.length > 0 || languages) && (
+  <div class:list={["topbar", schemeClass(scheme)]}>
+    <div class="topbar__inner">
+      <div class="topbar__social">
+        {social.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label || link.network}><Icon name={link.network} size={15} /></a>
+        ))}
+      </div>
+
+      <div class="ticker" data-ticker>
+        {messages.length > 1 && (
+          <button class="ticker__arrow" type="button" data-ticker-prev aria-label={t("common.previous")}><Icon name="chevron-left" size={16} class="icon-directional" /></button>
+        )}
+        <div class="ticker__viewport" aria-live="polite">
+          {messages.map((message, index) => (
+            <span class="ticker__item" data-ticker-item data-active={index === 0 ? "true" : "false"} hidden={index !== 0}>
+              <Icon name={message.icon || "sparkles"} size={15} />
+              {message.link ? <a href={localizeHref(message.link, locale, routing)}>{message.text}</a> : <span>{message.text}</span>}
+            </span>
+          ))}
+        </div>
+        {messages.length > 1 && (
+          <button class="ticker__arrow" type="button" data-ticker-next aria-label={t("common.next")}><Icon name="chevron-right" size={16} class="icon-directional" /></button>
+        )}
+      </div>
+
+      <div class="topbar__end">
+        {showLanguage && <LanguageMenu place="bar" />}
+      </div>
+    </div>
+  </div>
+)}

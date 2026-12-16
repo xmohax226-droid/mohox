@@ -1,0 +1,19 @@
+---
+interface Props {
+  title?: string | undefined;
+  accent?: string | undefined;
+  subtitle?: string | undefined;
+  align?: "center" | "start" | undefined;
+  as?: "h1" | "h2" | "h3";
+  id?: string;
+}
+
+const { title = "", accent = "", subtitle = "", align = "center", as = "h2", id } = Astro.props;
+const Heading = as;
+---
+{(title || accent || subtitle) && (
+  <div class:list={["section-head", align === "start" && "section-head--start"]}>
+    {(title || accent) && <Heading id={id}>{title}{accent ? <> <span class="accent">{accent}</span></> : null}</Heading>}
+    {subtitle && <p>{subtitle}</p>}
+  </div>
+)}

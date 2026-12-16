@@ -1,0 +1,45 @@
+---
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import type { ResolvedImage, StyleValue } from "@wocart/theme";
+import Photo from "@/components/ui/Photo.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import { pickedImage, themePhoto } from "@/lib/images";
+import Section from "@/components/ui/Section.astro";
+
+interface Props {
+  image?: ResolvedImage;
+  title?: string;
+  body?: string;
+  sizes?: string;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { image, title, body, sizes, scheme, style, blocks } = Astro.props;
+const { config } = Astro.locals.store;
+const photo = pickedImage(image, config.media) ?? themePhoto("hero-1");
+const visible = Boolean(title || body || photo);
+---
+{visible ? (
+  <Section scheme={scheme} style={style} id="showcase">
+    <div class="frame-showcase">
+      {photo && (
+        <div class="frame-showcase__media">
+          <Photo src={photo.src} alt={photo.alt} width={1600} sizes="(min-width: 900px) 80vw, 100vw" position={photo.position} />
+        </div>
+      )}
+      {(title || body || sizes) && (
+        <div class="frame-showcase__caption">
+          <div class="frame-showcase__text">
+            {title && <h2 class="frame-showcase__title">{title}</h2>}
+            {body && <p class="frame-showcase__body">{body}</p>}
+          </div>
+          {sizes && <span class="frame-showcase__sizes" dir="ltr">{sizes}</span>}
+        </div>
+      )}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.frameShowcase" icon="image" />
+) : null}

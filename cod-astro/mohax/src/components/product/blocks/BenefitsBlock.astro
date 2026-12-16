@@ -1,0 +1,13 @@
+---
+/** The store's benefits — set once in the theme settings — as a row of short promises. */
+import Icon from "@/components/ui/Icon.astro";
+
+const benefits = (Astro.locals.store.settings.benefits ?? []).filter((benefit) => benefit.text);
+---
+{benefits.length > 0 && (
+  <ul class="trust-row">
+    {benefits.map((benefit) => (
+      <li class="trust-row__item"><Icon name={benefit.icon} size={22} /><span>{benefit.text}</span></li>
+    ))}
+  </ul>
+)}

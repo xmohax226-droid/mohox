@@ -1,0 +1,41 @@
+---
+import type { ProductList } from "@wocart/storefront";
+import { getProductListView, localizeHref, productImageSource, storefrontPath } from "@wocart/storefront";
+import Photo from "./Photo.astro";
+import Price from "./Price.astro";
+import Icon from "./Icon.astro";
+import AddToCartButton from "@/components/cart/AddToCartButton.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product: ProductList;
+  /** The card's photo is the page's first: it loads at once. */
+  priority?: boolean;
+}
+
+const { product, priority = false } = Astro.props;
+const { locale, routing, content, settings } = Astro.locals.store;
+const portrait = settings.cardRatio === "portrait";
+const t = createTranslator(content, locale);
+const view = getProductListView(product);
+const href = localizeHref(storefrontPath("product", { handle: product.handle }), locale, routing);
+const image = productImageSource(product);
+const discount = view.hasDiscount ? view.discountPct : null;
+---
+<article class:list={["product-card", portrait && "product-card--portrait"]}>
+  <a class="product-card__media" href={href} tabindex="-1" aria-hidden="true">
+    {image ? (
+      <Photo src={image} alt="" width={640} ratio={portrait ? 1.25 : 1} sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" priority={priority} />
+    ) : (
+      <span class="product-card__placeholder"><Icon name="image" size={30} /></span>
+    )}
+    <span class="product-card__badges">
+      {view.isOutOfStock ? <span class="badge badge--out">{t("product.soldOut")}</span> : discount ? <span class="badge badge--sale">{t("product.save", { percent: discount })}</span> : null}
+    </span>
+  </a>
+  <div class="product-card__body">
+    <h3 class="product-card__title"><a href={href}>{product.name}</a></h3>
+    <Price price={view.basePrice} compareAt={view.comparePrice} fromLabel={product.hasVariants ? t("product.from") : ""} />
+    {settings.cardButton && <AddToCartButton product={product} href={href} />}
+  </div>
+</article>

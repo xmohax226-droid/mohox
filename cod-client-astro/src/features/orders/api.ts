@@ -1,0 +1,377 @@
+import { apiFetch, apiFetchBlob } from "@/lib/api";
+import type {
+  AbandonedOrder,
+  AbandonedStats,
+  BulkHandoff,
+  Customer,
+  DeliveryCompany,
+  DeliveryType,
+  Driver,
+  HandoffItem,
+  OrderDetail,
+  OrderListItem,
+  OrderPage,
+  OrderStage,
+  OrderStageCounts,
+  OrderStatus,
+  Product,
+  Shipment,
+  ShipmentKind,
+  ShipmentRemark,
+  ShippingRule,
+  StopDesk,
+  OrderRemoval,
+} from "./types";
+import type { MerchantReport } from "../../../../cod-shared/shipments/merchant-reports";
+import type { CallList } from "../../../../cod-shared/orders/calls";
+import type { SeenOrder } from "../../../../cod-shared/orders/lifecycle";
+
+interface ListEnvelope<T> {
+  success: boolean;
+  data: T[];
+  count?: number;
+  total?: number;
+}
+
+interface DataEnvelope<T> {
+  success: boolean;
+  data: T;
+  message?: string;
+}
+
+function json(init: RequestInit = {}): RequestInit {
+  return {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
+  };
+}
+
+/** What narrows the order list — the server filters, so every order is reachable. */
+export interface OrderQuery {
+  /** One stage or several (a work queue). */
+  stages?: readonly OrderStage[];
+  attention?: boolean;
+  flagged?: boolean;
+  /** Only open orders whose phone placed another open order within 24 hours. */
+  samePhone?: boolean;
+  /** Only repeat orders Meta was never sent a Purchase for. */
+  metaHeldBack?: boolean;
+  /** Only orders from these channels (`unknown`: not known). */
+  channels?: readonly string[];
+  kind?: ShipmentKind;
+  orderType?: "online" | "offline";
+  wilayaId?: number;
+  search?: string;
+  /** The archived orders alone, instead of the working list. */
+  archived?: boolean;
+  /** Only orders with this team member, or `none`: with nobody. */
+  assignee?: string;
+  /** Only orders whose customer asked to be called back, still waiting; soonest first. */
+  callbacks?: boolean;
+  /** One of the confirmation team's queues. */
+  team?: "unassigned" | "needs_manager" | "former";
+  /** Only orders on no answer after this many calls; 3 takes every later call too. */
+  calls?: CallList;
+  limit?: number;
+  cursor?: string | null;
+}
+
+export async function listOrders(params: OrderQuery = {}): Promise<OrderPage> {
+  const query = new URLSearchParams({ limit: String(params.limit ?? 25) });
+  if (params.stages?.length) query.set("stage", params.stages.join(","));
+  if (params.attention !== undefined) query.set("attention", String(params.attention));
+  if (params.flagged) query.set("flagged", "true");
+  if (params.samePhone) query.set("samePhone", "true");
+  if (params.metaHeldBack) query.set("metaHeldBack", "true");
+  if (params.channels?.length) query.set("channel", params.channels.join(","));
+  if (params.kind) query.set("kind", params.kind);
+  if (params.orderType) query.set("orderType", params.orderType);
+  if (params.wilayaId) query.set("wilayaId", String(params.wilayaId));
+  if (params.search?.trim()) query.set("search", params.search.trim());
+  if (params.archived) query.set("archived", "only");
+  if (params.assignee) query.set("assignee", params.assignee);
+  if (params.callbacks) query.set("callback", "set");
+  if (params.team) query.set("team", params.team);
+  if (params.calls) query.set("calls", String(params.calls));
+  if (params.cursor) query.set("cursor", params.cursor);
+  const page = await apiFetch<ListEnvelope<OrderListItem> & { nextCursor: string | null }>(`/api/orders?${query}`);
+  return { orders: page.data, nextCursor: page.nextCursor };
+}
+
+/** Every order counted by stage (the overview), or only the working list's (`working`), archived ones left out. */
+export async function getOrderStageCounts(options: { working?: boolean } = {}) {
+  const query = options.working ? "?archived=exclude" : "";
+  return (await apiFetch<DataEnvelope<OrderStageCounts>>(`/api/analytics/order-stages${query}`)).data;
+}
+
+export async function getOrder(id: string) {
+  return (await apiFetch<DataEnvelope<OrderDetail>>(`/api/orders/${encodeURIComponent(id)}`)).data;
+}
+
+/** `seen`: the order as shown, its status and calls without an answer; a move on an order that changed since is refused (ORDER_CHANGED). */
+export function updateOrderStatus(id: string, status: OrderStatus, seen?: SeenOrder) {
+  return apiFetch<DataEnvelope<null>>(`/api/orders/${encodeURIComponent(id)}/status`, json({ method: "PATCH", body: JSON.stringify({ status, seen }) }));
+}
+
+export async function updateOrder(id: string, body: Record<string, unknown>) {
+  return (await apiFetch<DataEnvelope<OrderDetail>>(`/api/orders/${encodeURIComponent(id)}`, json({ method: "PATCH", body: JSON.stringify(body) }))).data;
+}
+
+export function deleteOrder(id: string) {
+  return apiFetch<DataEnvelope<null>>(`/api/orders/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function getOrderRemoval(id: string) {
+  return (await apiFetch<DataEnvelope<OrderRemoval>>(`/api/orders/${encodeURIComponent(id)}/removal`)).data;
+}
+
+export async function archiveOrder(id: string) {
+  return (await apiFetch<DataEnvelope<{ archivedAt: string | null }>>(`/api/orders/${encodeURIComponent(id)}/archive`, { method: "POST" })).data;
+}
+
+export async function unarchiveOrder(id: string) {
+  return (await apiFetch<DataEnvelope<{ archivedAt: string | null }>>(`/api/orders/${encodeURIComponent(id)}/unarchive`, { method: "POST" })).data;
+}
+
+export function setLineReturn(orderId: string, lineId: string, returnedQuantity: number) {
+  return apiFetch<DataEnvelope<unknown>>(
+    `/api/orders/${encodeURIComponent(orderId)}/products/${encodeURIComponent(lineId)}/return`,
+    json({ method: "PATCH", body: JSON.stringify({ returnedQuantity }) }),
+  );
+}
+
+// ─── Handing orders to delivery ─────────────────────────────────────────────
+
+export interface CarrierHandoff {
+  kind: "carrier";
+  companyId: string;
+  deliveryType?: DeliveryType;
+  stationCode?: string;
+  weight?: number;
+  fragile?: boolean;
+  remarks?: string;
+}
+
+/** The store's driver delivers to the customer's address: no delivery type or stop desk to choose. */
+export interface DriverHandoff {
+  kind: "driver";
+  driverId: string;
+}
+
+/** Hand one ready order to a carrier or to the store's driver. */
+export async function handOffOrder(orderId: string, handoff: CarrierHandoff | DriverHandoff) {
+  return (await apiFetch<DataEnvelope<HandoffItem>>(`/api/orders/${encodeURIComponent(orderId)}/shipment`, json({ method: "POST", body: JSON.stringify(handoff) }))).data;
+}
+
+export async function handOffToCarrier(companyId: string, orderIds: string[]) {
+  return (await apiFetch<DataEnvelope<BulkHandoff>>("/api/shipments/bulk", json({ method: "POST", body: JSON.stringify({ companyId, orderIds }) }))).data;
+}
+
+export async function handOffToDriver(driverId: string, orderIds: string[]) {
+  return (await apiFetch<DataEnvelope<BulkHandoff>>("/api/shipments/driver-bulk", json({ method: "POST", body: JSON.stringify({ driverId, orderIds }) }))).data;
+}
+
+// ─── Acting on a shipment ───────────────────────────────────────────────────
+
+const shipmentPath = (id: string, action = "") => `/api/shipments/${encodeURIComponent(id)}${action}`;
+
+export function validateShipment(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/validate"), json({ method: "POST", body: "{}" }));
+}
+
+export function updateParcel(id: string, changes: Record<string, unknown>) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id), json({ method: "PATCH", body: JSON.stringify(changes) }));
+}
+
+export function voidShipment(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/void"), { method: "POST" });
+}
+
+export type Resolution = { action: "lookup" } | { action: "attach"; trackingNumber: string } | { action: "release" };
+
+/** released: no parcel, the order can be shipped again · not_found: the carrier has none under the order number · accepted / unknown: the parcel's outcome now. */
+export async function resolveHandoff(id: string, resolution: Resolution) {
+  return (
+    await apiFetch<DataEnvelope<{ outcome: "released" | "not_found" | "accepted" | "unknown"; shipment?: Shipment; message?: string }>>(
+      shipmentPath(id, "/resolve"),
+      json({ method: "POST", body: JSON.stringify(resolution) }),
+    )
+  ).data;
+}
+
+export function reportShipmentEvent(id: string, report: { status: MerchantReport; reason?: string }) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/events"), json({ method: "POST", body: JSON.stringify(report) }));
+}
+
+export function syncShipment(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/sync"), { method: "POST" });
+}
+
+export function askReturn(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/ask-return"), { method: "POST" });
+}
+
+export function requestNewAttempt(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/request-new-attempt"), { method: "POST" });
+}
+
+export function confirmReturn(id: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/confirm-return"), { method: "POST" });
+}
+
+export async function listRemarks(id: string) {
+  return (await apiFetch<DataEnvelope<ShipmentRemark[]>>(shipmentPath(id, "/remarks"))).data;
+}
+
+export function addRemark(id: string, content: string) {
+  return apiFetch<DataEnvelope<unknown>>(shipmentPath(id, "/remarks"), json({ method: "POST", body: JSON.stringify({ content }) }));
+}
+
+export async function downloadLabel(shipment: Pick<Shipment, "id" | "trackingNumber">) {
+  const blob = await apiFetchBlob(shipmentPath(shipment.id, "/label"));
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${shipment.trackingNumber ?? shipment.id}-label.pdf`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function listDrivers() {
+  return (await apiFetch<ListEnvelope<Driver>>("/api/drivers?limit=100&offset=0")).data;
+}
+
+export async function listDeliveryCompanies(active = true) {
+  return (await apiFetch<ListEnvelope<DeliveryCompany>>(`/api/delivery-companies?active=${active}&limit=100&offset=0`)).data;
+}
+
+export async function listStopDesks(companyId: string, wilayaId?: number) {
+  const query = new URLSearchParams({ activeOnly: "true" });
+  if (wilayaId) query.set("wilayaId", String(wilayaId));
+  const response = await apiFetch<DataEnvelope<{ stopDesks: StopDesk[] }>>(`/api/delivery-companies/${encodeURIComponent(companyId)}/stop-desks?${query}`);
+  return response.data.stopDesks;
+}
+
+export async function listCustomers(search = "") {
+  const query = new URLSearchParams({ limit: "50", offset: "0" });
+  if (search) query.set("search", search);
+  return (await apiFetch<ListEnvelope<Customer>>(`/api/customers?${query}`)).data;
+}
+
+export async function listProducts() {
+  return (await apiFetch<ListEnvelope<Product>>("/api/products?status=ACTIVE&limit=100&offset=0")).data;
+}
+
+/** Active products matching what the merchant typed (by name or SKU), a short list. */
+export async function searchProducts(search: string) {
+  const query = new URLSearchParams({ status: "ACTIVE", limit: "20", offset: "0" });
+  if (search) query.set("search", search);
+  return (await apiFetch<ListEnvelope<Product>>(`/api/products?${query}`)).data;
+}
+
+/** These products, each with its variants; a product that no longer exists is left out. */
+export async function productsByIds(ids: readonly string[]) {
+  const found = await Promise.all(
+    [...new Set(ids)].map((id) =>
+      apiFetch<DataEnvelope<Product>>(`/api/products/${encodeURIComponent(id)}`)
+        .then((response) => response.data)
+        .catch(() => null),
+    ),
+  );
+  return found.filter((product): product is Product => product !== null);
+}
+
+
+/** Why delivery is free on an order being entered. */
+export type FreeDelivery = { by: "threshold"; threshold: number } | { by: "offer"; offerId: string; offerName: string | null };
+
+/** What delivery costs on an order being entered, as the store's checkout decides it. */
+export type DeliveryQuote = { available: false } | { available: true; rate: number; fee: number; free: FreeDelivery | null };
+
+export async function quoteDelivery(body: {
+  lines: Array<{ productId: string; variantId?: string | null; quantity: number }>;
+  subtotal: number;
+  wilayaId: number;
+  communeId?: string | null;
+  deliveryType: "home" | "stop_desk";
+}): Promise<DeliveryQuote> {
+  return (await apiFetch<DataEnvelope<DeliveryQuote>>("/api/orders/delivery-quote", json({ method: "POST", body: JSON.stringify(body) }))).data;
+}
+
+/** A line an order's lines edit asks for: one of its lines by `id`, or a product to add. */
+export type LineEditRequest = { id: string; variantId?: string | null; quantity: number } | { productId: string; variantId: string | null; quantity: number };
+
+export interface LinesQuoteLine {
+  /** Null for a line the edit adds. */
+  id: string | null;
+  change: "kept" | "changed" | "added";
+  variantChanged: boolean;
+  productId: string | null;
+  variantId: string | null;
+  productName: string;
+  variantLabel: string | null;
+  sku: string | null;
+  quantity: number;
+  pricePerUnit: number;
+  lineTotal: number;
+  discount: number;
+  offerId: string | null;
+  offerName: string | null;
+  reward: boolean;
+}
+
+/** How one item's stock would move: + back in stock, − taken out. */
+export interface LinesStockChange {
+  productId: string;
+  variantId: string | null;
+  delta: number;
+  available: number;
+}
+
+/** What editing an order's lines would give, priced by the server. */
+export interface LinesQuote {
+  /** In the order asked. */
+  lines: LinesQuoteLine[];
+  removed: Array<{ id: string; productName: string; variantLabel: string | null; quantity: number; reward: boolean }>;
+  price: number;
+  couponDiscount: number;
+  deliveryFee: number;
+  total: number;
+  before: { price: number; couponDiscount: number; deliveryFee: number; total: number };
+  stock: LinesStockChange[];
+  shortfalls: LinesStockChange[];
+  changed: boolean;
+  /** The store's fee for these lines at the order's destination; null without a wilaya. */
+  deliveryQuote: DeliveryQuote | null;
+}
+
+export async function quoteOrderLines(orderId: string, body: { lines: LineEditRequest[]; deliveryFee?: number }): Promise<LinesQuote> {
+  return (await apiFetch<DataEnvelope<LinesQuote>>(`/api/orders/${encodeURIComponent(orderId)}/lines/quote`, json({ method: "POST", body: JSON.stringify(body) }))).data;
+}
+
+/** `seen`: the order as shown and the total quoted; an order that changed since is refused (ORDER_CHANGED). */
+export async function editOrderLines(orderId: string, body: { lines: LineEditRequest[]; deliveryFee?: number; seen: { updatedAt: string; total: number } }): Promise<OrderDetail> {
+  return (await apiFetch<DataEnvelope<OrderDetail>>(`/api/orders/${encodeURIComponent(orderId)}/lines`, json({ method: "PUT", body: JSON.stringify(body) }))).data;
+}
+
+export async function createOrder(body: Record<string, unknown>) {
+  return (await apiFetch<DataEnvelope<{ id: string; orderNumber: string }>>("/api/orders", json({ method: "POST", body: JSON.stringify(body) }))).data;
+}
+
+export async function listAbandonedOrders(params: { limit?: number; offset?: number; status?: string; search?: string } = {}) {
+  const query = new URLSearchParams({ limit: String(params.limit ?? 50), offset: String(params.offset ?? 0) });
+  for (const key of ["status", "search"] as const) if (params[key]) query.set(key, params[key]!);
+  return apiFetch<{ success: boolean; data: AbandonedOrder[]; total: number; limit: number; offset: number }>(`/api/abandoned-orders?${query}`);
+}
+
+export async function getAbandonedStats() {
+  return (await apiFetch<DataEnvelope<AbandonedStats>>("/api/abandoned-orders/stats")).data;
+}
+
+export function updateAbandonedStatus(id: string, status: string) {
+  return apiFetch<DataEnvelope<null>>(`/api/abandoned-orders/${encodeURIComponent(id)}/status`, json({ method: "PATCH", body: JSON.stringify({ status }) }));
+}
+
+export function deleteAbandonedOrder(id: string) {
+  return apiFetch<DataEnvelope<null>>(`/api/abandoned-orders/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

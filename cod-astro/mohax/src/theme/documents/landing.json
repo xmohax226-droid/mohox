@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "surface": "landing",
+  "sections": [
+    { "id": "landing-images", "type": "landing-images", "props": {} },
+    { "id": "landing-order", "type": "landing-order", "props": {} }
+  ]
+}

@@ -1,0 +1,36 @@
+---
+import Icon from "./Icon.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  /** From home to the page itself; the last one is the page. */
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+---
+<nav class="breadcrumbs" aria-label={t("a11y.breadcrumb")}>
+  <ol>
+    {items.map((item, index) => {
+      const last = index === items.length - 1;
+      return (
+        <li>
+          {index > 0 && <Icon name="chevron-right" size={13} class="icon-directional" />}
+          {last || !item.href ? (
+            <span aria-current={last ? "page" : undefined}>{item.label}</span>
+          ) : index === 0 ? (
+            <a href={item.href}><Icon name="home" size={15} /><span class="sr-only">{item.label}</span></a>
+          ) : (
+            <a href={item.href}>{item.label}</a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

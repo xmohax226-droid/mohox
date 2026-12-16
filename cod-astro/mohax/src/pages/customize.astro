@@ -1,0 +1,97 @@
+---
+/**
+ * The frame customizer: a designed page of this theme, not a platform
+ * surface. The editor previews the customer's design live; the order is
+ * placed for the store's frame product, with the chosen size as its variant
+ * and the design summary in the order notes.
+ */
+import "@/styles/customize.css";
+import type { ProductDetail } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Customizer, { type CustomizePreset, type CustomizeSize } from "@/components/customize/Customizer.astro";
+import { createTranslator } from "@/lib/i18n";
+import { imageUrl, themePhoto } from "@/lib/images";
+import { money } from "@/lib/money";
+import { actions } from "astro:actions";
+import { readPlaceOrderOutcome } from "@/lib/order-outcome";
+import { variantLabel } from "@/lib/products";
+
+const store = Astro.locals.store;
+const { client, config, locale } = store;
+const t = createTranslator(store.content, locale);
+const symbol = config.currencySymbol || "DZD";
+const outcome = readPlaceOrderOutcome(Astro.getActionResult(actions.placeOrder), store, t);
+if (outcome.redirect) return Astro.redirect(outcome.redirect);
+Astro.locals.placeOrderOutcome = outcome;
+
+let product: ProductDetail | null = null;
+try {
+  product = await client.products.get("custom-frame");
+} catch {
+  product = null;
+}
+if (!product) {
+  try {
+    const landing = await client.pages.landing("custom-frame");
+    product = landing?.product ?? null;
+  } catch {
+    product = null;
+  }
+}
+let catalog: Awaited<ReturnType<typeof client.products.list>> = [];
+if (!product) {
+  catalog = await client.products.list({ limit: 20 }).catch(() => []);
+  const chosen = catalog.find((item) => item.hasVariants) ?? catalog[0];
+  if (chosen) {
+    try {
+      product = await client.products.get(chosen.handle);
+    } catch {
+      product = null;
+    }
+  }
+}
+
+const sizes: CustomizeSize[] = product
+  ? (product.variants?.length
+      ? product.variants.map((variant) => ({
+          variantId: variant.id,
+          label: variantLabel(variant.variations) || product.name,
+          price: variant.price ?? product.price,
+          formatted: money(variant.price ?? product.price, symbol, locale),
+        }))
+      : [{ variantId: "", label: product.name, price: product.price, formatted: money(product.price, symbol, locale) }])
+  : [];
+
+let defaultSizeIndex = 0;
+if (product && sizes.length > 0) {
+  const view = getProductView(product);
+  const found = sizes.findIndex((size) => size.variantId && size.variantId === view?.defaultVariant?.id);
+  defaultSizeIndex = found >= 0 ? found : 0;
+}
+
+const presets: CustomizePreset[] = [];
+const seen = new Set<string>();
+const pushPreset = (src: string | null | undefined, name: string, alt: string) => {
+  if (!src || seen.has(src) || presets.length >= 4) return;
+  seen.add(src);
+  presets.push({ src, alt, name });
+};
+if (product) {
+  for (const image of [...product.images].sort((a, b) => a.position - b.position)) {
+    pushPreset(imageUrl(image.url, config.media, 800, 1) ?? image.url, product.name, image.altText || product.name);
+  }
+}
+for (const item of catalog) {
+  if (presets.length >= 4) break;
+  const cover = item.coverImage;
+  if (cover) pushPreset(imageUrl(cover.url, config.media, 800, 1) ?? cover.url, item.name, cover.altText || item.name);
+}
+for (let i = 1; presets.length < 4 && i <= 3; i++) {
+  const photo = themePhoto(`hero-${i}`);
+  if (photo) pushPreset(photo.src, config.name, photo.alt || config.name);
+}
+---
+<StoreLayout title={t("customizer.title")} description={t("customizer.subtitle")} pageType="customize">
+  <Customizer product={product} sizes={sizes} defaultSizeIndex={defaultSizeIndex} presets={presets} outcome={outcome} />
+</StoreLayout>

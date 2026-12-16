@@ -1,0 +1,52 @@
+---
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import type { StyleValue } from "@wocart/theme";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import Section from "@/components/ui/Section.astro";
+
+interface FrameFeature {
+  id: string;
+  icon?: string;
+  tag?: string;
+  title?: string;
+  body?: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items?: FrameFeature[];
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { title, subtitle, items = [], scheme, style, blocks } = Astro.props;
+---
+{items.length > 0 ? (
+  <Section scheme={scheme} style={style} labelledby={title ? "frame-features-heading" : undefined}>
+    <div class="frame-features">
+      {(title || subtitle) && (
+        <div class="frame-features__head">
+          {title && <h2 id="frame-features-heading" class="frame-features__heading">{title}</h2>}
+          {subtitle && <p class="frame-features__lead">{subtitle}</p>}
+        </div>
+      )}
+      <div class="frame-features__grid">
+        {items.map((item) => (
+          <article class="frame-feature" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+            <div class="frame-feature__top">
+              <span class="frame-feature__icon"><Icon name={item.icon || "sparkles"} size={20} /></span>
+              {item.tag && <span class="frame-feature__tag" dir="ltr">{item.tag}</span>}
+            </div>
+            {item.title && <h3 class="frame-feature__title">{item.title}</h3>}
+            {item.body && <p class="frame-feature__body">{item.body}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.frameFeatures" icon="sparkles" />
+) : null}

@@ -1,0 +1,45 @@
+---
+/**
+ * A card's buy button. With the basket on, a product without options goes
+ * straight into it; one with options, or a store without a basket, opens the
+ * product page, where the shopper chooses and orders.
+ */
+import type { ProductList } from "@wocart/storefront";
+import { getProductListView, productImageSource } from "@wocart/storefront";
+import Button from "@/components/ui/Button.astro";
+import { imageUrl } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product: ProductList;
+  href: string;
+}
+
+const { product, href } = Astro.props;
+const { config, content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const view = getProductListView(product);
+const cartEnabled = config.cartEnabled === true;
+---
+{view.isOutOfStock ? (
+  <Button variant="ghost" size="sm" disabled>{t("product.soldOut")}</Button>
+) : !cartEnabled ? (
+  <Button href={href} variant="ghost" size="sm">{t("product.order")}</Button>
+) : product.hasVariants ? (
+  <Button href={href} variant="ghost" size="sm">{t("product.choose")}</Button>
+) : (
+  <Button
+    variant="ghost"
+    size="sm"
+    attrs={{
+      "data-add-to-cart": true,
+      "data-product-id": product.id,
+      "data-product-name": product.name,
+      "data-price-per-unit": view.basePrice,
+      "data-image": imageUrl(productImageSource(product), config.media, 240, 1) ?? "",
+      "data-href": href,
+    }}
+  >
+    {t("product.add")}
+  </Button>
+)}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "surface": "category",
+  "sections": [
+    {
+      "id": "category-main",
+      "type": "listing-main",
+      "props": {}
+    }
+  ]
+}

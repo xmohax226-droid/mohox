@@ -1,0 +1,24 @@
+---
+/**
+ * The preview page's link to the editor that frames it: it reports where each
+ * marked section is, turns clicks into selections and re-renders the drafts
+ * the editor sends. Rendered on `/wocart-preview` only, from a verified token.
+ */
+interface Props {
+  /** The verified token's editor origin: the only window it talks to. */
+  editor: string;
+  token: string;
+}
+
+const { editor, token } = Astro.props;
+---
+<wocart-preview-bridge data-editor={editor} data-token={token} hidden></wocart-preview-bridge>
+
+<script>
+  import { startPreviewBridge } from "@wocart/theme/preview";
+
+  const host = document.querySelector<HTMLElement>("wocart-preview-bridge");
+  if (host?.dataset.editor && host.dataset.token) {
+    startPreviewBridge({ editorOrigin: host.dataset.editor, token: host.dataset.token });
+  }
+</script>

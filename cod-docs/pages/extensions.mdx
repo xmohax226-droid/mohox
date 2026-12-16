@@ -1,0 +1,109 @@
+---
+description: Build your own code into a self-hosted Wocart store — API routes, dashboard pages, permissions, its own data and the store's — on the extension contract, @wocart/extension.
+---
+
+import { Callout } from "zudoku/ui/Callout";
+import { Card, CardDescription, CardHeader, CardTitle } from "zudoku/ui/Card";
+import { Link } from "zudoku/components";
+import { BlocksIcon, FileCode2Icon, RocketIcon, ShieldCheckIcon } from "zudoku/icons";
+
+# Extensions
+
+An extension is code a store's owner chooses to build into their own store.
+It adds routes to the API server, pages to the dashboard, and permissions
+given on the **Team** page. It reaches only what its **passport** declares:
+its own data, the store's data through the platform's permissions, the
+outside hosts it names and the secrets it needs.
+
+<Callout type="caution" title="Experimental">
+The contract, [`@wocart/extension`](https://www.npmjs.com/package/@wocart/extension),
+is at 0.x: it may change in any minor version until it is declared stable.
+Its source is the repository's `wocart-extension/` folder, and
+`wocart-extension/examples/notes` is a whole extension built on it alone.
+</Callout>
+
+**Start with the starter.** `npm create wocart-extension@latest` writes a
+whole extension the store accepts as it is, with its tests and an agent
+skill that knows this contract. You change it into the feature you need.
+
+<div className="not-prose my-10 grid gap-4 sm:grid-cols-2">
+  <Link to="/extensions/quickstart" className="group">
+    <Card className="h-full transition-colors group-hover:border-primary/40">
+      <CardHeader>
+        <div className="mb-2 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+          <RocketIcon className="size-4" />
+        </div>
+        <CardTitle>Quick start</CardTitle>
+        <CardDescription>
+          One command, a working extension, built into your local store.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  </Link>
+  <Link to="/extensions/starter" className="group">
+    <Card className="h-full transition-colors group-hover:border-primary/40">
+      <CardHeader>
+        <div className="mb-2 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+          <FileCode2Icon className="size-4" />
+        </div>
+        <CardTitle>The starter, file by file</CardTitle>
+        <CardDescription>
+          What each file does, where each change goes, and the tests that keep the contract.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  </Link>
+  <Link to="/extensions/passport" className="group">
+    <Card className="h-full transition-colors group-hover:border-primary/40">
+      <CardHeader>
+        <div className="mb-2 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+          <BlocksIcon className="size-4" />
+        </div>
+        <CardTitle>The passport</CardTitle>
+        <CardDescription>
+          The key, the permissions and everything the extension may reach, declared once.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  </Link>
+  <Link to="/extensions/owner" className="group">
+    <Card className="h-full transition-colors group-hover:border-primary/40">
+      <CardHeader>
+        <div className="mb-2 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+          <ShieldCheckIcon className="size-4" />
+        </div>
+        <CardTitle>What the owner sees</CardTitle>
+        <CardDescription>
+          Apps → Extensions, a page for each extension, and Verified by Wocart.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  </Link>
+</div>
+
+## What an extension can do
+
+| It can | With | Guide |
+| --- | --- | --- |
+| Add routes under `/api/ext/<key>` | `@wocart/extension` | [Routes and ctx](/extensions/routes) |
+| Add permissions `<key>:<action>`, given on the Team page | the passport's `permissions` | [The passport](/extensions/passport) |
+| Keep its own data in the store's database | the passport's `storage` | [Its own data](/extensions/storage) |
+| Read and change orders and landing pages | the passport's `scopes` | [The store's data](/extensions/store-data) |
+| List and upload the store's images | the passport's `media` | [The store's data](/extensions/store-data#the-stores-images) |
+| Call outside services, with secrets | the passport's `hosts` and `secrets` | [Outside services](/extensions/outside) |
+| Add dashboard pages and sidebar links | `@wocart/extension/dashboard` | [Dashboard pages](/extensions/dashboard) |
+| Give AI agents tools that run its routes | `defineServerExtension`'s `tools` | [Tools for AI agents](/extensions/tools) |
+
+## How it reaches a store
+
+An extension is an npm package. A store keeps its extensions in
+`extensions/` at the repository's root, and only
+`npm run extensions` changes that folder. An extension joins a **build**,
+never a running store: nothing changes in a live store until its API server
+and dashboard are built and deployed again. [Add it to a
+store](/extensions/install) gives the commands.
+
+**An extension never gives anyone more than they have.** For a member, it
+uses only the permissions both it and the member hold, and a few platform
+permissions are never given to any extension ([Limits and
+rules](/extensions/limits)).

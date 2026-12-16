@@ -1,0 +1,30 @@
+---
+/**
+ * The product's order form: the options and offers to choose from, then the
+ * cash-on-delivery form whose fields the merchant sets in the dashboard.
+ * Every product page holds exactly one; it can move, never leave.
+ */
+import type { Product } from "@wocart/storefront";
+import { getProductView, localizeHref, storefrontPath } from "@wocart/storefront";
+import { offerTiles } from "@/lib/offer-tiles";
+import BuyBox from "../BuyBox.astro";
+import OrderForm from "@/components/checkout/OrderForm.astro";
+
+interface Props {
+  product?: Product | null;
+  showAssurances?: boolean;
+  /** The colour scheme the form wears; the product section's when the merchant picks none. */
+  scheme?: string;
+}
+
+const { product, showAssurances = true, scheme } = Astro.props;
+const { locale, routing } = Astro.locals.store;
+const view = product ? getProductView(product) : null;
+const sellsByOffer = product && view ? offerTiles(product, view.basePrice, view.comparePrice).length > 0 : false;
+---
+{product && (
+  <div class="product-order">
+    <BuyBox product={product} href={localizeHref(storefrontPath("product", { handle: product.handle }), locale, routing)} />
+    <OrderForm mode="direct" product={product} outcome={Astro.locals.placeOrderOutcome} showAssurances={showAssurances} scheme={scheme} quantity={!sellsByOffer} />
+  </div>
+)}

@@ -1,0 +1,144 @@
+---
+/**
+ * Every page's frame: the head (title, language versions, sharing, the
+ * store's colour schemes, its pixel), the header and footer areas, the
+ * basket drawer, the merchant's WhatsApp widget, and the copy the browser
+ * scripts read.
+ */
+import "@/styles/global.css";
+import { alternateLinks, canonicalUrl, localizeHref, showsWidgetOn, storefrontPath } from "@wocart/storefront";
+import { trackingHead, type TrackingPage } from "@wocart/storefront/astro";
+import { schemeClass } from "@wocart/theme";
+import ThemeStyles from "@wocart/theme/astro/ThemeStyles.astro";
+import { createTranslator, localeTag } from "@/lib/i18n";
+import { browserCopy } from "@/lib/browser-copy";
+import { storeWhatsApp } from "@/lib/whatsapp";
+import { PAGE_SCHEME } from "@/theme/fields";
+import Area from "@/components/surface/Area.astro";
+import WhatsAppWidget from "@/components/shell/WhatsAppWidget.astro";
+import CartDrawer from "@/components/cart/CartDrawer.astro";
+import Icon from "@/components/ui/Icon.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The page's own picture for sharing; the store's otherwise. */
+  ogImage?: string | null;
+  /** The platform page type, which the page's scripts and styles read. */
+  pageType?: string;
+  noindex?: boolean;
+  /** The product this page is about, for the WhatsApp message it starts. */
+  whatsappProduct?: string | null;
+  /** The order this page confirms, for the WhatsApp message it starts. */
+  whatsappOrder?: string | null;
+  /** What the page is, for its pixel: a landing page (`{ landing }`) or the thank-you page's order (`{ order }`). A store page passes none. */
+  tracking?: TrackingPage;
+  /** Whether the page shows the store's header and footer areas: a landing page may leave them out. */
+  header?: boolean;
+  footer?: boolean;
+}
+
+/** A store without a logo still has a tab icon, so the browser never asks for a missing /favicon.ico. */
+import { BLACK, WHITE } from "@/theme/palette";
+const FALLBACK_ICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${BLACK}"/><circle cx="16" cy="16" r="6" fill="${WHITE}"/></svg>`)}`;
+
+const { title = "", description = "", ogImage = null, pageType = "", noindex = false, whatsappProduct = null, whatsappOrder = null, tracking, header = true, footer = true } = Astro.props;
+const store = Astro.locals.store;
+const { config, settings, routing, locale, content, isRTL, pathname } = store;
+const t = createTranslator(content, locale);
+
+const origin = (Astro.site ?? Astro.url).origin;
+const alternates = !noindex && store.languages.length > 0 ? alternateLinks(pathname, routing, origin) : [];
+const canonical = canonicalUrl(origin, store, Astro.url.search);
+const pageTitle = !title ? config.metaTitle || config.name : title.includes(config.name) ? title : `${title} | ${config.name}`;
+const pageDescription = description || config.metaDescription || t("brand.tagline");
+const shareImage = ogImage || config.ogImage?.url;
+const schemes = settings.colorSchemes;
+const pageScheme = schemes.find((scheme) => scheme.id === settings.pageScheme) ?? schemes.find((scheme) => scheme.id === PAGE_SCHEME) ?? schemes[0];
+const cartEnabled = config.cartEnabled === true;
+
+// The widget is the merchant's, configured in the dashboard: which pages show
+// it, where it sits, what it says. The theme only draws it, with the page's
+// message: a product page's names its product, a confirmation its order.
+const whatsapp = storeWhatsApp(store, Astro, whatsappProduct ? { kind: "product", product: whatsappProduct } : whatsappOrder ? { kind: "order", order: whatsappOrder } : { kind: "general" });
+const whatsappShown = whatsapp !== null && showsWidgetOn(whatsapp.surfaces, pathname);
+
+const publicConfig = {
+  locale,
+  localeTag: localeTag(locale),
+  isRTL,
+  storeName: config.name,
+  currency: config.currency,
+  symbol: config.currencySymbol || config.currency,
+  cartEnabled,
+  freeShippingThreshold: config.freeShippingThreshold,
+  otpEnabled: config.otpEnabled,
+  turnstileEnabled: config.turnstileEnabled,
+  turnstileSiteKey: config.turnstileSiteKey,
+  checkoutForm: config.checkoutForm,
+  reviewsEnabled: config.reviewsEnabled,
+  routes: {
+    checkout: localizeHref(storefrontPath("checkout"), locale, routing),
+    catalog: localizeHref(storefrontPath("catalog"), locale, routing),
+    search: localizeHref(storefrontPath("search"), locale, routing),
+    thankYou: localizeHref(storefrontPath("thankYou"), locale, routing),
+  },
+  content: browserCopy(content),
+};
+const publicJson = JSON.stringify(publicConfig).replace(/</g, "\\u003c");
+---
+<!doctype html>
+<html lang={locale} dir={isRTL ? "rtl" : "ltr"} data-corners={settings.corners}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {alternates.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href} />)}
+    <meta property="og:type" content={pageType === "product" ? "product" : "website"} />
+    <meta property="og:site_name" content={config.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={localeTag(locale).replace("-", "_")} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    <meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"} />
+    <meta name="theme-color" content={pageScheme?.colors.background ?? WHITE} />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href={config.logo?.url || FALLBACK_ICON} />
+    {isRTL ? (
+      <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin />
+    ) : (
+      <link rel="preload" href="/fonts/ibm-plex-sans-arabic-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    )}
+    <ThemeStyles schemes={schemes} />
+    <slot name="head" />
+    <Fragment set:html={trackingHead(config, tracking)} />
+  </head>
+  <body class:list={[schemeClass(pageScheme?.id)]} data-cart-enabled={cartEnabled ? "true" : "false"} data-page-type={pageType} data-wa-side={whatsappShown ? whatsapp.position : undefined}>
+    <a class="skip-link" href="#main">{t("nav.skip")}</a>
+    {header && (
+      <div class="site-top" data-site-top>
+        <Area area="header" />
+      </div>
+    )}
+
+    <main id="main"><slot /></main>
+
+    {footer && <Area area="footer" />}
+    {cartEnabled && <CartDrawer />}
+    {whatsappShown && <WhatsAppWidget contact={whatsapp} closeLabel={t("common.close")} />}
+
+    <button class="back-to-top" type="button" data-back-to-top aria-label={t("common.backToTop")} data-visible="false"><Icon name="arrow-up" size={20} /></button>
+
+    <script type="application/json" id="wocart-public" set:html={publicJson}></script>
+    <script>
+      import "@/scripts/site";
+      import { storefrontTracking } from "@wocart/storefront";
+      storefrontTracking().start();
+    </script>
+    <slot name="end" />
+  </body>
+</html>

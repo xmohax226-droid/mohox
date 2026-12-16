@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "surface": "product",
+  "sections": [
+    {
+      "id": "product-main",
+      "type": "product-main",
+      "props": {},
+      "fixed": {
+        "gallery": {
+          "id": "pm-gallery",
+          "type": "product-gallery",
+          "props": {}
+        }
+      },
+      "slots": {
+        "info": [
+          {
+            "id": "pm-rating",
+            "type": "product-rating",
+            "props": {}
+          },
+          {
+            "id": "pm-title",
+            "type": "product-title",
+            "props": {}
+          },
+          {
+            "id": "pm-price",
+            "type": "product-price",
+            "props": {}
+          },
+          {
+            "id": "pm-stock",
+            "type": "product-stock",
+            "props": {}
+          },
+          {
+            "id": "pm-order",
+            "type": "product-order",
+            "props": {}
+          },
+          {
+            "id": "pm-description",
+            "type": "product-description",
+            "props": {}
+          },
+          {
+            "id": "pm-delivery",
+            "type": "product-collapsible",
+            "props": {
+              "title": {
+                "ar": "التوصيل والدفع",
+                "fr": "Livraison et paiement",
+                "en": "Delivery and payment"
+              },
+              "body": {
+                "ar": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "تدفع نقدًا عند استلام طلبك. تعرض استمارة الطلب سعر التوصيل إلى ولايتك قبل أن تؤكد."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "fr": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Vous payez en espèces à la réception. Le formulaire de commande affiche les frais de livraison vers votre wilaya avant que vous confirmiez."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "en": {
+                  "type": "doc",
+                  "version": 1,
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "You pay in cash when your order arrives. The order form shows the delivery fee to your wilaya before you confirm."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "pm-details",
+            "type": "product-details",
+            "props": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-reviews",
+      "type": "product-reviews",
+      "props": {}
+    },
+    {
+      "id": "related",
+      "type": "related-products",
+      "props": {}
+    }
+  ]
+}

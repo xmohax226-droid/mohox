@@ -1,0 +1,24 @@
+---
+import { money } from "@/lib/money";
+
+interface Props {
+  price: number;
+  compareAt?: number | null;
+  fromLabel?: string;
+  size?: "md" | "lg";
+  /** Marks the figures for the product script, which keeps them on the chosen variant. */
+  live?: boolean;
+}
+
+const { price, compareAt = null, fromLabel = "", size = "md", live = false } = Astro.props;
+const { config, locale } = Astro.locals.store;
+const symbol = config.currencySymbol || config.currency;
+const hasCompare = typeof compareAt === "number" && compareAt > price;
+---
+<span class:list={["price", size === "lg" && "price--lg"]}>
+  {fromLabel && <span class="price__from">{fromLabel}</span>}
+  <span class="price__current" data-product-price={live ? "" : undefined}>{money(price, symbol, locale)}</span>
+  {(hasCompare || live) && (
+    <s class="price__compare" data-product-compare={live ? "" : undefined} hidden={!hasCompare}>{hasCompare ? money(compareAt, symbol, locale) : ""}</s>
+  )}
+</span>

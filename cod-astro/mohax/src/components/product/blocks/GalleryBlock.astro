@@ -1,0 +1,12 @@
+---
+import type { Product } from "@wocart/storefront";
+import Gallery from "../Gallery.astro";
+
+interface Props {
+  product?: Product | null;
+  thumbnails?: "side" | "below";
+}
+
+const { product, thumbnails = "side" } = Astro.props;
+---
+{product && <Gallery product={product} thumbnails={thumbnails} />}

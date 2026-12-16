@@ -1,0 +1,35 @@
+---
+/**
+ * A composed surface's sections: the document that wins — the store's saved one
+ * or an editor's draft, else the theme's default — completed with every
+ * required section and rendered through the SDK with one read cache per page.
+ * In a preview each section is marked so the editor can select it; a shopper's
+ * page carries no markers.
+ */
+import InstanceView from "@wocart/theme/astro/InstanceView.astro";
+import { createReadCache, type RendererIssue } from "@wocart/theme/astro";
+import { resolveSurfaceDocument, type ReadCache } from "@wocart/theme";
+import { theme } from "@/theme/theme";
+import { THEME_KEY } from "@/theme/key";
+import { buildThemeRenderContext } from "@/lib/context";
+
+interface Props {
+  surface: string;
+  /** What the store saved for the surface (`null` when nothing), or an editor's draft. */
+  document: unknown;
+  preview?: boolean;
+  params?: Record<string, string | undefined>;
+  reads?: ReadCache;
+}
+
+const { surface, document, preview = false, params } = Astro.props;
+const store = Astro.locals.store;
+const context = buildThemeRenderContext(store, params);
+const resolved = resolveSurfaceDocument(theme, surface, document, { content: store.content, locales: [store.locale, ...(context.fallbackLocales ?? [])] });
+if (resolved.source === "default" && document) console.warn(`[${THEME_KEY}] ${surface}: saved document replaced by the default (${resolved.issues.length} issue(s))`);
+const reads = Astro.props.reads ?? createReadCache();
+const onIssue = (issue: RendererIssue) => console.warn(`[${THEME_KEY}] ${surface}: ${issue.code} ${issue.message}`);
+---
+{resolved.page.sections.map((section) => (
+  <InstanceView instance={section} theme={theme} context={context} storefront={store.client} reads={reads} onIssue={onIssue} preview={preview} />
+))}

@@ -1,0 +1,17 @@
+---
+/**
+ * Where a shopper's order is, in the store's composition of the page. The
+ * lookup is an action a plain form posts, so the answer renders from the same
+ * POST and is never cached.
+ */
+import StoreLayout from "@/layouts/StoreLayout.astro";
+import Sections from "@/components/surface/Sections.astro";
+import { createTranslator } from "@/lib/i18n";
+
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const saved = await store.client.pageData.get("track-order");
+---
+<StoreLayout title={t("track.title")} description={t("track.subtitle")} pageType="trackOrder" noindex>
+  <Sections surface="track-order" document={saved} params={{ surface: "trackOrder" }} />
+</StoreLayout>

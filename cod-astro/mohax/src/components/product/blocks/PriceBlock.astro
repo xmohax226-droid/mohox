@@ -1,0 +1,23 @@
+---
+import type { Product } from "@wocart/storefront";
+import { getProductView } from "@wocart/storefront";
+import Price from "@/components/ui/Price.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product?: Product | null;
+  showSaving?: boolean;
+}
+
+const { product, showSaving = true } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const view = product ? getProductView(product) : null;
+---
+{product && view && (
+  <div class="price-row">
+    <Price price={view.basePrice} compareAt={view.comparePrice} size="lg" live />
+    {showSaving && (
+      <span class="save-badge" data-product-save hidden={!view.hasDiscount}>{view.hasDiscount ? t("product.save", { percent: view.discountPct }) : ""}</span>
+    )}
+  </div>
+)}

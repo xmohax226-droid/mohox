@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "surface": "area:header",
+  "sections": [
+    {
+      "id": "announcement",
+      "type": "announcement-bar",
+      "props": {}
+    },
+    {
+      "id": "header",
+      "type": "header",
+      "props": {}
+    }
+  ]
+}

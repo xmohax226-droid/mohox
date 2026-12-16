@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "surface": "page",
+  "sections": [
+    {
+      "id": "page-main",
+      "type": "page-main",
+      "props": {}
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+---
+/**
+ * The product's reviews, when the store takes them: the average, then the
+ * shoppers' stars, words, photos and voice notes, a page at a time. Anyone
+ * who received the product can write one, where the merchant keeps the
+ * button. On a landing page it is the reviews of the product the page sells.
+ */
+import type { Product, Review } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import ReviewCard from "@/components/reviews/ReviewCard.astro";
+import ReviewForm from "@/components/reviews/ReviewForm.astro";
+import { createTranslator } from "@/lib/i18n";
+
+interface Props {
+  product?: Product | null;
+  reviews?: { rows: Review[]; total: number };
+  title?: string;
+  showForm?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { product, reviews = { rows: [], total: 0 }, title = "", showForm = true, scheme, style, blocks } = Astro.props;
+const { config, content, locale } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const stats = product?.reviewStats;
+const average = stats && stats.reviewCount > 0 ? stats.avgRating : null;
+---
+{product && config.reviewsEnabled ? (
+  <Section scheme={scheme} style={style} id="reviews" labelledby="reviews-title">
+    <div class="reviews-summary">
+      <div>
+        <h2 id="reviews-title">{title}</h2>
+        {average !== null ? (
+          <p class="reviews-summary__score">
+            <strong>{average.toFixed(1)}</strong>
+            <span class="stars" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <Icon name="star" size={18} filled={n <= Math.round(average)} class={n <= Math.round(average) ? undefined : "star-empty"} />)}</span>
+            <span>{t("reviews.count", { count: stats!.reviewCount })}</span>
+          </p>
+        ) : (
+          <p class="muted">{t("product.reviewsEmpty")}</p>
+        )}
+      </div>
+      {showForm && <button class="btn btn--ghost" type="button" data-review-open><Icon name="edit" size={17} />{t("reviews.write")}</button>}
+    </div>
+
+    <div class="reviews-grid" data-reviews-list data-product-id={product.id} data-total={reviews.total} data-loaded={reviews.rows.length}>
+      {reviews.rows.map((review) => <ReviewCard review={review} />)}
+    </div>
+    <template data-review-template><ReviewCard /></template>
+    {reviews.total > reviews.rows.length && (
+      <p class="section-more"><button class="btn btn--ghost" type="button" data-reviews-more>{t("reviews.more")}</button></p>
+    )}
+
+    <dialog class="photo-dialog" data-photo-dialog aria-label={t("reviews.photos")}>
+      <button class="icon-btn" type="button" data-photo-close aria-label={t("common.close")}><Icon name="close" size={22} /></button>
+      <img alt="" data-photo-full />
+    </dialog>
+    {showForm && <ReviewForm productId={product.id} />}
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.reviews" icon="star" />
+) : null}
+
+<script>
+  import "@/scripts/reviews";
+</script>

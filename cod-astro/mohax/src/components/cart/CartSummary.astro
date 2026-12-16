@@ -1,0 +1,11 @@
+---
+/** The basket's figures: the server's subtotal, the delivery to come, the total. */
+import { createTranslator } from "@/lib/i18n";
+
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+---
+<div class="cart-summary">
+  <div class="cart-summary__row"><span>{t("cart.subtotal")}</span><strong data-cart-subtotal>—</strong></div>
+  <div class="cart-summary__row"><span>{t("cart.delivery")} <small>{t("cart.deliveryAtCheckout")}</small></span><span class="muted" data-cart-delivery>—</span></div>
+  <div class="cart-summary__row cart-summary__row--total"><span>{t("cart.total")}</span><strong data-cart-total>—</strong></div>
+</div>

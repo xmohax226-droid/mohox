@@ -1,0 +1,65 @@
+---
+import type { StyleValue } from "@wocart/theme";
+import { isPreview, type BlocksHandle } from "@wocart/theme/astro";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Photo from "@/components/ui/Photo.astro";
+import Icon from "@/components/ui/Icon.astro";
+import EditorPlaceholder from "@/components/ui/EditorPlaceholder.astro";
+import type { Picture } from "@/lib/images";
+import { createTranslator } from "@/lib/i18n";
+
+export interface CollectionCard {
+  id: string;
+  title: string;
+  href: string;
+  photo: Picture | null;
+  /** How many products it holds; null when the server does not say. */
+  count: number | null;
+}
+
+interface Props {
+  cards?: CollectionCard[];
+  title?: string;
+  accent?: string;
+  subtitle?: string;
+  align?: "center" | "start";
+  layout?: "tiles" | "large";
+  showCount?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+  blocks?: BlocksHandle;
+}
+
+const { cards = [], title, accent, subtitle, align, layout = "tiles", showCount = true, scheme, style, blocks } = Astro.props;
+const t = createTranslator(Astro.locals.store.content, Astro.locals.store.locale);
+const large = layout === "large";
+---
+{cards.length > 0 ? (
+  <Section scheme={scheme} style={style}>
+    <SectionHeading title={title} accent={accent} subtitle={subtitle} align={align} />
+    <div class:list={[large ? "collection-grid collection-grid--large" : "collection-grid"]}>
+      {cards.map((card) => (
+        <a class:list={["collection-card", large && "collection-card--large"]} href={card.href}>
+          <span class="collection-card__media">
+            {card.photo ? (
+              <Photo src={card.photo.src} alt="" width={large ? 960 : 640} ratio={large ? 1.06 : 1} sizes={large ? "(min-width: 900px) 50vw, 100vw" : "(min-width: 900px) 25vw, 50vw"} position={card.photo.position} />
+            ) : (
+              <span class="collection-card__art" aria-hidden="true"><Icon name="sparkles" size={30} /></span>
+            )}
+          </span>
+          <span class="collection-card__body">
+            <span class="collection-card__text">
+              <span class="collection-card__title">{card.title}</span>
+              {showCount && card.count !== null && card.count > 0 && <span class="collection-card__count">{t("collection.count", { count: card.count })}</span>}
+            </span>
+            {large && <span class="collection-card__cta">{t("common.shopNow")}</span>}
+            <span class="collection-card__arrow" aria-hidden="true"><Icon name="arrow-right" size={20} class="icon-directional" /></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </Section>
+) : isPreview(blocks) ? (
+  <EditorPlaceholder hint="preview.collections" icon="grid" />
+) : null}

@@ -1,0 +1,150 @@
+﻿---
+import type { ProductDetail } from "@wocart/storefront";
+import { createTranslator } from "@/lib/i18n";
+import OrderForm from "@/components/checkout/OrderForm.astro";
+import type { PlaceOrderOutcome } from "@/lib/order-outcome";
+import Icon from "@/components/ui/Icon.astro";
+
+export interface CustomizeSize {
+  variantId: string;
+  label: string;
+  formatted: string;
+  price: number;
+}
+
+export interface CustomizePreset {
+  src: string;
+  alt: string;
+  name: string;
+}
+
+interface Props {
+  product: ProductDetail | null;
+  sizes: CustomizeSize[];
+  defaultSizeIndex: number;
+  presets: CustomizePreset[];
+  outcome?: PlaceOrderOutcome;
+}
+
+const { product, sizes, defaultSizeIndex, presets, outcome } = Astro.props;
+const store = Astro.locals.store;
+const t = createTranslator(store.content, store.locale);
+const initialSize = sizes[defaultSizeIndex] ?? sizes[0];
+const initialPreset = presets[0];
+---
+<section class="customizer" data-customizer data-product={product ? "" : undefined}>
+  <div class="customizer__head">
+    <div class="customizer__titles">
+      <h1 class="customizer__title">{t("customizer.title")}</h1>
+      <p class="customizer__subtitle">{t("customizer.subtitle")}</p>
+    </div>
+    <span class="customizer__size-badge" id="live-size-badge" dir="ltr">{initialSize ? initialSize.label : ""}</span>
+  </div>
+
+  <div class="customizer__grid">
+    <div class="customizer__preview">
+      <div class="customizer__card customizer__stage-card">
+        <div class="customizer__status-row">
+          <span class="customizer__pill">
+            <Icon name="eye" size={16} />
+            {t("customizer.liveBadge")}
+          </span>
+          <span class="customizer__pill customizer__pill--done" id="design-locked-pill" hidden>
+            <Icon name="check-circle" size={15} />
+            {t("customizer.savedPill")}
+          </span>
+        </div>
+
+        <div id="frame-outer" class="frame-outer-black cust-frame">
+          <div class="cust-frame__mat frame-inner-bevel">
+            <div id="frame-stage" class="cust-stage">
+              <img id="frame-image" src={initialPreset?.src} alt={t("customizer.frameImageAlt")} hidden />
+              <p id="frame-empty-hint" class="cust-empty-hint">{t("customizer.emptyHint")}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="customizer__controls">
+      <section class="customizer__card" aria-labelledby="image-controls-heading">
+        <h2 id="image-controls-heading" class="customizer__card-title">{t("customizer.stepImage")}</h2>
+
+        <div class="customizer__upload-row">
+          <input id="photo-upload-input" type="file" accept="image/*" class="sr-only" />
+          <label for="photo-upload-input" class="btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon">
+            <Icon name="camera" size={18} />
+            {t("customizer.upload")}
+          </label>
+          <button id="remove-photo-btn" type="button" class="btn btn--ghost" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary">
+            <Icon name="trash" size={18} />
+            {t("customizer.removePhoto")}
+          </button>
+        </div>
+
+        {presets.length > 0 && (
+          <div class="customizer__group">
+            <span class="customizer__label">{t("customizer.presetLabel")}</span>
+            <div class="customizer__presets">
+              {presets.map((preset, index) => (
+                <button type="button" class:list={["preset-img-btn cust-preset", index === 0 && "is-selected"]} data-preset-src={preset.src} data-preset-name={preset.name} aria-label={t("customizer.presetImage", { n: index + 1 })}>
+                  <img src={preset.src} alt={preset.alt} />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </section>
+      <div class="customizer__card customizer__save-bar">
+        <div class="customizer__save-text">
+          <h2 class="customizer__save-title">{t("customizer.saveTitle")}</h2>
+          <p class="customizer__save-body">{t("customizer.saveBody")}</p>
+        </div>
+        <button id="save-design-btn" type="button" class="btn btn--lg" data-saved-label={t("customizer.savedButton")} data-upload-failed-label={t("customizer.uploadFailed")} data-component-id="button-primary" data-component-type="button" data-component-variant="primary">
+          <Icon name="check" size={18} />
+          <span id="save-design-label">{t("customizer.saveButton")}</span>
+        </button>
+        <p id="design-upload-status" class="customizer__order-note" role="status" hidden></p>
+      </div>
+
+      <section id="order-form-card" class="customizer__card" aria-labelledby="order-form-heading">
+        <h2 id="order-form-heading" class="customizer__card-title">{t("customizer.orderTitle")}</h2>
+        {product ? (
+          <>
+            <div class="customizer__group">
+              <label class="customizer__label" for="frame-size-select">{t("customizer.frameSize")}</label>
+              <span class="select-field">
+                <select id="frame-size-select" class="select">
+                  {sizes.map((size, index) => (
+                    <option value={size.variantId} data-size-label={size.label} data-price={size.price} selected={index === defaultSizeIndex}>{size.label} ({size.formatted})</option>
+                  ))}
+                </select>
+              </span>
+            </div>
+            <input type="hidden" name="productId" value={product.id} data-size-mirror />
+            <input type="hidden" name="productName" value={product.name} data-size-mirror />
+            <input type="hidden" name="variantId" value={initialSize?.variantId ?? ""} data-size-mirror />
+            <input type="hidden" name="variantLabel" value={initialSize?.label ?? ""} data-size-mirror />
+            <input type="hidden" name="pricePerUnit" value={initialSize?.price ?? product.price} data-size-mirror />
+            <input type="hidden" name="offerId" value="" data-size-mirror />
+            <input type="hidden" name="variantSelections" value="[]" data-size-mirror />
+            <input type="hidden" name="quantity" value="1" data-size-mirror />
+            <OrderForm mode="direct" product={product} outcome={outcome} />
+            <p class="customizer__order-note">{t("customizer.orderNote")}</p>
+            <div id="order-success-banner" class="customizer__success" hidden>
+              <Icon name="check-circle" size={20} />
+              <p>{t("customizer.successBody")}</p>
+            </div>
+          </>
+        ) : (
+          <p class="customizer__no-product">{t("customizer.noProduct")}</p>
+        )}
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@/scripts/customizer";
+</script>

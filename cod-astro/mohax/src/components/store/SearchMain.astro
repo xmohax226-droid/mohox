@@ -1,0 +1,56 @@
+---
+/**
+ * The search box and what it finds: the products a shopper's words name,
+ * best match first unless an order is chosen, a page at a time.
+ */
+import { localizeHref, storefrontPath } from "@wocart/storefront";
+import type { StyleValue } from "@wocart/theme";
+import Section from "@/components/ui/Section.astro";
+import ProductCard from "@/components/ui/ProductCard.astro";
+import Breadcrumbs from "@/components/ui/Breadcrumbs.astro";
+import Icon from "@/components/ui/Icon.astro";
+import Pagination from "@/components/listing/Pagination.astro";
+import SortControl from "@/components/listing/SortControl.astro";
+import { createTranslator } from "@/lib/i18n";
+import { listingHref, pageCount } from "@/lib/listing-query";
+import type { SearchView } from "@/theme/sections/store-pages";
+
+interface Props {
+  view: SearchView;
+  showBreadcrumbs?: boolean;
+  showSort?: boolean;
+  scheme?: string;
+  style?: StyleValue;
+}
+
+const { view, showBreadcrumbs = true, showSort = true, scheme, style } = Astro.props;
+const { content, locale, routing } = Astro.locals.store;
+const t = createTranslator(content, locale);
+const href = (path: string) => localizeHref(path, locale, routing);
+const searchHref = href(storefrontPath("search"));
+const { query, page, sort, result } = view;
+const title = query ? t("search.results", { count: result.total, query }) : t("search.title");
+---
+<Section scheme={scheme} style={style} class="search-page">
+  {showBreadcrumbs && <Breadcrumbs items={[{ label: t("nav.home"), href: href(storefrontPath("home")) }, { label: t("search.title") }]} />}
+  <header class="listing-head">
+    <h1>{title}</h1>
+    <form method="get" action={searchHref} role="search" class="search-page__form">
+      <Icon name="search" size={19} class="search-dialog__icon" />
+      <input class="input" type="search" name="q" value={query} placeholder={t("search.placeholder")} aria-label={t("search.placeholder")} enterkeyhint="search" />
+      <button class="btn" type="submit">{t("search.submit")}</button>
+    </form>
+  </header>
+  {showSort && query && (result.items.length > 0 || sort) && <SortControl action={searchHref} sort={sort} keep={{ q: query }} />}
+  {query && result.items.length > 0 ? (
+    <div class="product-grid">{result.items.map((product, index) => <ProductCard product={product} priority={index < 2} />)}</div>
+  ) : (
+    <div class="empty-state">
+      <Icon name="search" size={44} />
+      {query && <h2>{t("search.empty")}</h2>}
+      <p>{t("search.hint")}</p>
+      <a class="btn" href={href(storefrontPath("catalog"))}>{t("nav.shop")}</a>
+    </div>
+  )}
+  <Pagination page={page} hasNext={result.hasNext} pages={pageCount(result.total)} href={(at) => listingHref(searchHref, at, sort, { q: query })} />
+</Section>
